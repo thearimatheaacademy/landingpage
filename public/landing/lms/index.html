@@ -121,7 +121,6 @@ input:focus{outline:2px solid var(--green);outline-offset:1px}
       <input id="le" type="email" autocomplete="email" required>
       <button class="btn" style="width:100%;margin-top:14px">Email me a sign-in link</button>
     </form>
-    <button type="button" class="btn ghost" id="google" style="width:100%;margin-top:10px">Continue with Google</button>
     <details style="margin-top:16px"><summary style="font-size:13px;color:var(--sub);cursor:pointer">Sign in with a password instead</summary>
       <form id="pwForm" style="margin-top:12px">
         <label for="pe">Email</label><input id="pe" type="email" autocomplete="username" required>
@@ -274,7 +273,6 @@ if (new URLSearchParams(location.search).has('check-email')) {
   n.textContent = 'Payment received, thank you! We have emailed your sign-in link to the address you registered with.';
   history.replaceState(null, '', location.pathname);
 }
-$('#google').onclick = () => sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } });
 
 const LIVE_WINDOW = 3 * 3600e3; // a session counts as "live" for 3h after it starts
 const nextSession = () => sessions.find((s) => new Date(s.starts_at).getTime() + LIVE_WINDOW > Date.now());
