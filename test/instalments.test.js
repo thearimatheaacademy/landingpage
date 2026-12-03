@@ -2,7 +2,7 @@ import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { DB, createClient } from './helpers/fake-supabase.mjs';
 import { nextPayment, instalmentDueDate, paymentSummary, amountDueNow, addMonths, longDate } from '../src/plan.js';
-import { runInstalmentReminders, dueKind } from '../src/instalments.js';
+import { runInstalmentReminders, dueKind, instalmentEmail } from '../src/instalments.js';
 import { book, runRetreatReminders } from '../src/retreat.js';
 
 const env = { SITE_URL: 'https://site.example', RESEND_API_KEY: 'x', EMAIL_FROM: 'a@b' };
@@ -61,4 +61,16 @@ test('retreat postponed: no bookings, no balance reminders', async () => {
   DB.tables.retreat_bookings.push({ id: 'B', reference: 'RT-1', first_name: 'A', last_name: 'B', email: 'a@x.test', status: 'deposit_paid', total_amount: 34500, amount_paid: 5000, deposit_paid_at: '2026-11-03T23:05:23Z', pay_token: 't' });
   assert.equal((await runRetreatReminders(env, db, Date.parse('2026-11-17T23:10:00Z'))).sent, 0);
   assert.equal(emails.length, 0);
+});
+
+test('a £100 discounted fee paid in two £50 parts: emails say 2 of 2, and the second £50 finishes it', () => {
+  const r = { payment_plan: 'instalments', status: 'paid', amount_due: 10000, amount_paid: 5000, paid_at: '2026-11-03T00:00:00Z' };
+  assert.deepEqual(nextPayment(r), { amount: 5000, instalment: 2, balance: 5000 });
+  const due = instalmentEmail(r, 'due');
+  assert.match(due.html, /PAY INSTALMENT 2 OF 2 \(£50\)/);
+  assert.match(due.html, /£50 of £100 \(your discounted fee\)/);
+  assert.match(instalmentEmail({ ...r, amount_paid: 10000 }, 'receipt').html, /£100 fee is now <strong>fully paid/);
+  // The usual £150 plan still says 3.
+  assert.match(instalmentEmail({ ...r, amount_due: 15000 }, 'due').html, /PAY INSTALMENT 2 OF 3/);
+  assert.doesNotMatch(instalmentEmail({ ...r, amount_due: 15000 }, 'due').html, /discounted/);
 });

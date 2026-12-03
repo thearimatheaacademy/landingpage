@@ -1,7 +1,7 @@
 // Bootcamp instalment emails: "due today", a reminder 3 days later, and a receipt after each later payment.
 // The payment button is the registrant's own {{payment_link}}, which opens /register/ at the next instalment.
 import { deliver, loadSettings, unwrap } from './email.js';
-import { INSTALMENTS, gbp, longDate, nextPayment, instalmentDueDate } from './plan.js';
+import { FEE, gbp, longDate, nextPayment, instalmentDueDate, instalmentCount } from './plan.js';
 
 const DAY = 24 * 3600 * 1000;
 const REMINDER_AFTER_DAYS = 3;
@@ -24,12 +24,13 @@ export function instalmentEmail(r, kind) {
     };
   }
   if (!next) return null;
-  const label = `PAY INSTALMENT ${next.instalment} OF ${INSTALMENTS} (${gbp(next.amount)})`;
-  const facts = `<p><strong>Paid so far:</strong> ${gbp(paid)} of ${gbp(total)}<br><strong>This instalment:</strong> ${gbp(next.amount)}</p>`;
+  const count = instalmentCount(r);
+  const label = `PAY INSTALMENT ${next.instalment} OF ${count} (${gbp(next.amount)})`;
+  const facts = `<p><strong>Paid so far:</strong> ${gbp(paid)} of ${gbp(total)}${total < FEE ? ' (your discounted fee)' : ''}<br><strong>This instalment:</strong> ${gbp(next.amount)}</p>`;
   if (kind === 'reminder') {
     return {
       subject: 'Reminder: your Kingdom School instalment',
-      html: `<p>Dear {{first_name}},</p><p>A friendly reminder that instalment ${next.instalment} of ${INSTALMENTS} for the Kingdom School of Business &amp; Ministry Bootcamp was due on ${longDate(instalmentDueDate(r, next.instalment))} and hasn't been paid yet.</p>${facts}${button(label)}<p>If you've already paid or need to talk about it, just reply to this email.</p>${sign}`,
+      html: `<p>Dear {{first_name}},</p><p>A friendly reminder that instalment ${next.instalment} of ${count} for the Kingdom School of Business &amp; Ministry Bootcamp was due on ${longDate(instalmentDueDate(r, next.instalment))} and hasn't been paid yet.</p>${facts}${button(label)}<p>If you've already paid or need to talk about it, just reply to this email.</p>${sign}`,
     };
   }
   // 'due' (automatic, on the due date) and 'link' (sent by an admin)
