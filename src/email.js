@@ -1,4 +1,5 @@
 // Email automation: sequence steps, scheduled campaigns and manual sends, delivered via Resend.
+import { withWorldTimes } from './times.js';
 import { paymentSummary, amountDueNow } from './plan.js';
 
 const MAX_PER_RUN = 100; // Resend batch limit; the cron runs every 5 minutes.
@@ -155,7 +156,8 @@ function mergeVars(env, settings, r, isRegistrant) {
     zoom_link: settings.zoom_link || '',
     zoom_passcode_line: settings.zoom_passcode ? `Passcode: ${settings.zoom_passcode}` : '',
     start_date: settings.start_date || '',
-    session_time: settings.session_time || '',
+    // UK time plus Lagos, Johannesburg, Dubai and New York, for students joining from abroad.
+    session_time: withWorldTimes(settings.session_time || '', settings.start_date),
     payment_link: isRegistrant ? `${env.SITE_URL}/api/pay?id=${r.id}&t=${r.pay_token}` : '',
     payment_summary: isRegistrant ? paymentSummary(r) : '',
     amount_due_now: isRegistrant ? amountDueNow(r) : '',
