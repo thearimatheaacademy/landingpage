@@ -162,7 +162,6 @@ dialog::backdrop{background:rgba(20,30,15,.55)}
     <div class="field"><label for="le">Email</label><input id="le" type="email" autocomplete="username" required></div>
     <div class="field"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required></div>
     <button class="btn" style="width:100%;padding:14px">Sign in</button>
-    <button type="button" class="btn ghost" id="google" style="width:100%;padding:14px;margin-top:10px">Continue with Google</button>
     <p class="hint" style="margin-top:16px"><a href="#" id="forgot">Forgot password?</a></p>
   </form>
 </section>
@@ -434,7 +433,6 @@ $('#loginForm').addEventListener('submit', async (e) => {
   const { error } = await sb.auth.signInWithPassword({ email: $('#le').value, password: $('#lp').value });
   if (error) { $('#loginErr').textContent = error.message; $('#loginErr').style.display = 'block'; }
 });
-$('#google').onclick = () => sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } });
 $('#forgot').onclick = async (e) => {
   e.preventDefault();
   const email = $('#le').value || prompt('Your admin email');
