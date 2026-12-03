@@ -24,6 +24,17 @@ export function instalmentEmail(r, kind) {
     };
   }
   if (!next) return null;
+  // Discount-code students who paid part of a reduced fee before the new site: a gentle "rest of your fee"
+  // message with no deadline, rather than "instalment due today".
+  if (total < FEE && kind !== 'link') {
+    const intro = kind === 'reminder'
+      ? `A friendly reminder that the remaining <strong>${gbp(next.balance)}</strong> of your discounted bootcamp fee is still to be paid.`
+      : `Thank you for joining the <strong>Kingdom School of Business &amp; Ministry Bootcamp</strong> with a discount code. Your fee is <strong>${gbp(total)}</strong> and we have received <strong>${gbp(paid)}</strong> so far. You can pay the remaining <strong>${gbp(next.balance)}</strong> securely using the button below.`;
+    return {
+      subject: kind === 'reminder' ? 'Reminder: the rest of your Kingdom School fee' : 'The rest of your Kingdom School fee',
+      html: `<p>Dear {{first_name}},</p><p>${intro}</p><p><strong>Paid so far:</strong> ${gbp(paid)} of ${gbp(total)}<br><strong>Left to pay:</strong> ${gbp(next.balance)}</p>${button(`PAY THE REMAINING ${gbp(next.balance)}`)}<p>Your place, Zoom link and student portal access are already confirmed. If you've already paid or have any questions, just reply to this email.</p>${sign}`,
+    };
+  }
   const count = instalmentCount(r);
   const label = `PAY INSTALMENT ${next.instalment} OF ${count} (${gbp(next.amount)})`;
   const facts = `<p><strong>Paid so far:</strong> ${gbp(paid)} of ${gbp(total)}${total < FEE ? ' (your discounted fee)' : ''}<br><strong>This instalment:</strong> ${gbp(next.amount)}</p>`;
@@ -80,7 +91,9 @@ export function dueKind(r, done, now) {
   if (!next || next.instalment < 2) return null;
   const due = instalmentDueDate(r, next.instalment).getTime();
   const key = (k) => `${r.id}:instalment_${next.instalment}_${k}`;
-  if (now >= due + REMINDER_AFTER_DAYS * DAY && !done.has(key('reminder'))) return done.has(key('due')) ? 'reminder' : 'due';
+  // A gentler week for the "rest of your discounted fee" reminder.
+  const wait = (r.amount_due || FEE) < FEE ? 7 : REMINDER_AFTER_DAYS;
+  if (now >= due + wait * DAY && !done.has(key('reminder'))) return done.has(key('due')) ? 'reminder' : 'due';
   if (now >= due && !done.has(key('due'))) return 'due';
   return null;
 }
