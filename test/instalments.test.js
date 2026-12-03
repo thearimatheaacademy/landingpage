@@ -2,7 +2,7 @@ import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { DB, createClient } from './helpers/fake-supabase.mjs';
 import { nextPayment, instalmentDueDate, paymentSummary, amountDueNow, addMonths, longDate } from '../src/plan.js';
-import { runInstalmentReminders, dueKind } from '../src/instalments.js';
+import { runInstalmentReminders, dueKind, instalmentEmail } from '../src/instalments.js';
 import { book, runRetreatReminders } from '../src/retreat.js';
 
 const env = { SITE_URL: 'https://site.example', RESEND_API_KEY: 'x', EMAIL_FROM: 'a@b' };
@@ -61,4 +61,26 @@ test('retreat postponed: no bookings, no balance reminders', async () => {
   DB.tables.retreat_bookings.push({ id: 'B', reference: 'RT-1', first_name: 'A', last_name: 'B', email: 'a@x.test', status: 'deposit_paid', total_amount: 34500, amount_paid: 5000, deposit_paid_at: '2026-11-03T23:05:23Z', pay_token: 't' });
   assert.equal((await runRetreatReminders(env, db, Date.parse('2026-11-17T23:10:00Z'))).sent, 0);
   assert.equal(emails.length, 0);
+});
+
+test('a £100 discounted fee paid in two £50 parts: emails say 2 of 2, and the second £50 finishes it', () => {
+  const r = { payment_plan: 'instalments', status: 'paid', amount_due: 10000, amount_paid: 5000, paid_at: '2026-11-03T00:00:00Z' };
+  assert.deepEqual(nextPayment(r), { amount: 5000, instalment: 2, balance: 5000 });
+  const due = instalmentEmail(r, 'due');
+  assert.equal(due.subject, 'The rest of your Kingdom School fee');
+  assert.doesNotMatch(due.subject + due.html, /due today|INSTALMENT 2 OF 3/i);
+  assert.match(due.html, /PAY THE REMAINING £50/);
+  assert.match(due.html, /Paid so far:<\/strong> £50 of £100/);
+  assert.match(instalmentEmail(r, 'reminder').html, /remaining <strong>£50<\/strong> of your discounted bootcamp fee/);
+  // An admin's manual link email for them says 2 of 2.
+  assert.match(instalmentEmail(r, 'link').html, /PAY INSTALMENT 2 OF 2 \(£50\)/);
+  // Reminder a week after the email, not 3 days.
+  const DAYMS = 864e5, sentAt = Date.parse('2026-12-03T00:00:00Z');
+  const done = new Set([`${r.id}:instalment_2_due`]);
+  assert.equal(dueKind(r, done, sentAt + 4 * DAYMS), null);
+  assert.equal(dueKind(r, done, sentAt + 7 * DAYMS), 'reminder');
+  assert.match(instalmentEmail({ ...r, amount_paid: 10000 }, 'receipt').html, /£100 fee is now <strong>fully paid/);
+  // The usual £150 plan still says 3.
+  assert.match(instalmentEmail({ ...r, amount_due: 15000 }, 'due').html, /PAY INSTALMENT 2 OF 3/);
+  assert.doesNotMatch(instalmentEmail({ ...r, amount_due: 15000 }, 'due').html, /discounted/);
 });

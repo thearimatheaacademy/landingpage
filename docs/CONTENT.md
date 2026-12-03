@@ -14,6 +14,9 @@ Everything here was supplied by Moi unless marked *(drafted)*. Drafted copy was 
 
 ## Kingdom School of Business and Ministry Bootcamp (`/bootcamp/`, register at `/register/`)
 - Starts **Friday 11 December 2026**, **every Friday for 15 weeks**, **online via Zoom**
+- Session dates (tentative schedule, 3 Dec; set in the portal's `sessions` table, editable in the dashboard), 7:00pm UK time:
+  11 & 18 Dec; breaks 25 Dec and 1 Jan; 8, 15, 22, 29 Jan; 5, 12, 19, 26 Feb; 5, 12, 19 Mar; Easter break 26 Mar; 2 & 9 Apr 2027.
+  Speakers are **not** published yet (not confirmed).
 - Programme fee **£150**, or **3 instalments of £50**: one when registering, then one and two months later (prices and dates in `src/plan.js`)
 - "Your place will be confirmed once your payment has been verified." "Registration is compulsory."
 - Registration: **https://thearimatheaacademy.com/register/** (all buttons on the site go here).
