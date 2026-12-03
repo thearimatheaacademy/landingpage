@@ -152,9 +152,10 @@ document.addEventListener('DOMContentLoaded', function () {
   function toPayment(out) {
     if (out.instalment && out.instalment > 1) {
       var paid = C.gbp(out.paid || 0), total = C.gbp(out.total || 15000);
-      document.getElementById('sum-lines').innerHTML = '<dt>Paid so far</dt><dd>' + paid + '</dd><dt>Total</dt><dd>' + total + '</dd><div class="rule" role="presentation"></div><div class="due" style="display: contents"><dt>Instalment ' + out.instalment + ' of 3</dt><dd>' + C.gbp(out.due_now) + '</dd></div>';
+      var count = Math.ceil((out.total || 15000) / 5000); // 3 for £150; 2 for a £100 discounted fee
+      document.getElementById('sum-lines').innerHTML = '<dt>Paid so far</dt><dd>' + paid + '</dd><dt>Total</dt><dd>' + total + '</dd><div class="rule" role="presentation"></div><div class="due" style="display: contents"><dt>Instalment ' + out.instalment + ' of ' + count + '</dt><dd>' + C.gbp(out.due_now) + '</dd></div>';
       document.querySelector('.page-title').innerHTML = 'Pay your <span>instalment</span>';
-      document.querySelector('.lede').textContent = 'Instalment ' + out.instalment + ' of 3 for the Kingdom School of Business & Ministry Bootcamp.';
+      document.querySelector('.lede').textContent = 'Instalment ' + out.instalment + ' of ' + count + ' for the Kingdom School of Business & Ministry Bootcamp.';
     } else if (out.plan) {
       showPlan(out.plan);
     }
