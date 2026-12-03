@@ -169,7 +169,11 @@ dialog::backdrop{background:rgba(20,30,15,.55)}
 
 <section id="denied" class="auth hidden">
   <div class="art"><div style="font:600 12px Oswald,sans-serif;letter-spacing:.3em">THE ARIMATHEA ACADEMY</div><b>No<br><span>access</span></b><div></div></div>
-  <form><h1>Not an admin</h1><p>This account doesn't have admin access. Ask an existing admin to grant it.</p><button type="button" class="btn ghost" data-signout>Sign out</button></form>
+  <form><h1>Not an admin</h1><p>This page is for The Arimathea Academy team.</p>
+    <p><strong>Registered for the Kingdom School bootcamp?</strong> Your sessions, recordings and Zoom link are in the student portal.</p>
+    <a class="btn" href="https://lms.thearimatheaacademy.com/" style="width:100%;padding:14px;margin:6px 0 10px;text-decoration:none">Go to the student portal</a>
+    <button type="button" class="btn ghost" data-signout style="width:100%;padding:14px">Sign out</button>
+    <p class="hint" style="margin-top:16px">Team member? Ask an existing admin to give this account access.</p></form>
 </section>
 
 <!-- ── App shell ─────────────────────────────── -->
@@ -392,12 +396,29 @@ setTimeout(() => {
 })().catch(fail);
 
 let routed = null;
+// A student's sign-in link can land here instead of the portal (if Supabase doesn't allow the portal
+// address as a redirect, it falls back to this site). Paying students are sent on to the portal,
+// signed in with the same session; the dashboard keeps nothing.
+async function forwardStudent(session) {
+  const { data: reg } = await sb.from('registrants').select('id').eq('status', 'paid').limit(1);
+  if (!reg?.length) return false;
+  const lms = 'https://lms.thearimatheaacademy.com/';
+  const target = location.hostname.startsWith('dashboard.') ? lms : location.origin + '/landing/lms/';
+  const hash = new URLSearchParams({
+    access_token: session.access_token, refresh_token: session.refresh_token,
+    expires_in: String(session.expires_in || 3600), expires_at: String(session.expires_at || ''), token_type: 'bearer', type: 'magiclink',
+  });
+  try { Object.keys(localStorage).filter((k) => k.startsWith('sb-')).forEach((k) => localStorage.removeItem(k)); } catch {}
+  location.replace(target + '#' + hash);
+  return true;
+}
+
 async function route(session) {
   if (!session) { routed = null; return show('login'); }
   if (routed === session.user.id) return;
   routed = session.user.id;
   const { data } = await sb.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle();
-  if (!data) return show('denied');
+  if (!data) return (await forwardStudent(session)) || show('denied');
   const email = session.user.email || '';
   const name = session.user.user_metadata?.name || session.user.user_metadata?.full_name || email.split('@')[0];
   $('#meName').textContent = name; $('#meEmail').textContent = email;
