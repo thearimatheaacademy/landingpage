@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { createCheckoutSession, verifyStripeSignature, stripeRequest } from './stripe.js';
 import { runScheduler, sendToRegistrant, sendManual, sendLoginEmail } from './email.js';
 import { book, getBooking, balanceCheckout, recordSession, recordInvoice, recordRefund, runRetreatReminders, adminRetreat, retreatOpen } from './retreat.js';
-import { nextPayment } from './plan.js';
+import { nextPayment, schedule, instalmentDueDate, instalmentCount } from './plan.js';
 import { runInstalmentReminders, sendInstalmentEmail } from './instalments.js';
 import { bookInfo, orderBook, bookReturn, recordBookSession, refundBook, adminBook } from './books.js';
 
@@ -238,6 +238,9 @@ async function startCheckout(env, db, registrant, shown = registrant) {
     instalment: next.instalment,
     paid: shown === registrant ? registrant.amount_paid || 0 : 0,
     total: registrant.amount_due,
+    count: instalmentCount(registrant),
+    // A custom (admin-agreed) schedule, for the order summary: [{ amount, due: 'YYYY-MM-DD' | null }], entry 1 = today.
+    ...(schedule(registrant) ? { schedule: schedule(registrant).map((x, i) => ({ amount: x.amount, due: i ? instalmentDueDate(registrant, i + 1).toISOString().slice(0, 10) : null })) } : {}),
   };
 }
 

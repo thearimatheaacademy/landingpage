@@ -152,10 +152,17 @@ document.addEventListener('DOMContentLoaded', function () {
   function toPayment(out) {
     if (out.instalment && out.instalment > 1) {
       var paid = C.gbp(out.paid || 0), total = C.gbp(out.total || 15000);
-      var count = Math.ceil((out.total || 15000) / 5000); // 3 for £150; 2 for a £100 discounted fee
+      var count = out.count || Math.ceil((out.total || 15000) / 5000); // from the server: 3 for £150, 2 for £100, or a custom schedule's length
       document.getElementById('sum-lines').innerHTML = '<dt>Paid so far</dt><dd>' + paid + '</dd><dt>Total</dt><dd>' + total + '</dd><div class="rule" role="presentation"></div><div class="due" style="display: contents"><dt>Instalment ' + out.instalment + ' of ' + count + '</dt><dd>' + C.gbp(out.due_now) + '</dd></div>';
       document.querySelector('.page-title').innerHTML = 'Pay your <span>instalment</span>';
       document.querySelector('.lede').textContent = 'Instalment ' + out.instalment + ' of ' + count + ' for the Kingdom School of Business & Ministry Bootcamp.';
+    } else if (out.schedule) {
+      // An agreed custom schedule: list each payment, with the first one due now.
+      var rows = out.schedule.map(function (x, i) {
+        var when = i ? new Date(x.due + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : 'today';
+        return '<dt>Payment ' + (i + 1) + ' (' + when + ')</dt><dd>' + C.gbp(x.amount) + '</dd>';
+      }).join('');
+      document.getElementById('sum-lines').innerHTML = rows + '<div class="rule" role="presentation"></div><dt>Total</dt><dd>' + C.gbp(out.total || 15000) + '</dd><div class="due" style="display: contents"><dt>Due today</dt><dd>' + C.gbp(out.due_now) + '</dd></div>';
     } else if (out.plan) {
       showPlan(out.plan);
     }
