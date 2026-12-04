@@ -40,7 +40,7 @@ main{margin-left:var(--side);padding:30px 36px 60px;min-height:100vh;max-width:c
   .side{display:none}
   main{margin:0;padding:84px 16px 100px}
   .mtop{display:flex;position:fixed;top:0;left:0;right:0;height:60px;background:var(--forest);align-items:center;justify-content:space-between;padding:0 16px;color:var(--gold);font:600 12px Oswald,sans-serif;letter-spacing:.28em;z-index:5}
-  .tabbar{display:grid;position:fixed;bottom:0;left:0;right:0;background:var(--forest);grid-template-columns:repeat(3,1fr);padding:8px 0 calc(10px + env(safe-area-inset-bottom));z-index:5}
+  .tabbar{display:grid;position:fixed;bottom:0;left:0;right:0;background:var(--forest);grid-template-columns:repeat(4,1fr);padding:8px 0 calc(10px + env(safe-area-inset-bottom));z-index:5}
   .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;color:#9fb098;font-size:11px;text-decoration:none}
   .tabbar a.on{color:var(--gold)}
 }
@@ -86,6 +86,36 @@ h2{font:600 19px Oswald,sans-serif;color:var(--green);margin:30px 0 12px;letter-
 .res a{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid #F3ECD6;text-decoration:none}
 .res a:first-child{border-top:0}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+.hero .abroad{font-size:13px;margin-top:8px}
+.hero .acts{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.hero .acts .btn.ghost{background:#FFFCF2;border-color:var(--forest);color:var(--forest)}
+.hero .acts .btn.ghost:hover{background:#fff}
+.hero .hint{grid-column:1/-1;margin:-12px 0 0;font-size:12.5px;color:#3D3B33}
+.cd{display:grid;grid-template-columns:repeat(4,minmax(62px,1fr));gap:8px;text-align:center}
+.cd div{background:var(--forest);padding:10px 6px 8px}
+.cd b{display:block;font:400 34px/1.05 Anton,sans-serif;color:#fff}
+.cd span{font:500 11px Oswald,sans-serif;letter-spacing:.18em;color:var(--gold);text-transform:uppercase}
+.cd.now{display:block;background:#9B2C1F;color:#fff;padding:14px 18px;font:500 14px Oswald,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.welcome{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:center;background:#fff;border:1px solid var(--line);padding:18px;margin-bottom:24px}
+.welcome .video,.welcome .novideo{margin:0}
+.welcome h2{margin:4px 0 8px}
+.welcome p{margin:0;color:var(--sub)}
+@media(max-width:700px){.welcome{grid-template-columns:1fr;padding:14px}}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;padding:6px 22px}
+.rules>div{display:grid;grid-template-columns:30px 1fr;gap:2px 8px;align-content:start;padding:16px 0;border-top:1px solid #F3ECD6}
+.rules>div:nth-child(-n+2){border-top:0}
+@media(max-width:700px){.rules{grid-template-columns:1fr;padding:6px 16px}.rules>div:nth-child(2){border-top:1px solid #F3ECD6}}
+.rules i{font:400 26px/1 Anton,sans-serif;color:#B8862E;font-style:normal;grid-row:span 2}
+.rules b{font-weight:600}
+.rules p{margin:0;font-size:14px;color:var(--sub)}
+.res a span:first-of-type{flex:1;min-width:0}
+.res small{display:block;font-size:12px;color:var(--sub)}
+.res .kind{font:500 11px Oswald,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8A6420;white-space:nowrap}
+.res a[aria-disabled]{opacity:.6}
+.lead{margin:-6px 0 18px;color:var(--sub);max-width:680px}
+.private{display:flex;gap:8px;align-items:center;justify-content:center;margin:48px 0 0;font-size:13px;color:var(--sub);text-align:center}
+video{width:100%;height:100%;background:#111}
 
 /* Login */
 .auth{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
@@ -177,9 +207,17 @@ const I = {
   link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
   check: '<path d="M4 12l5 5L20 6"/>',
   video: '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/>',
+  resources: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  book: '<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-4a2 2 0 0 0-2 2"/><path d="M20 4v14h-6"/>',
+  note: '<path d="M6 3h9l5 5v13H6z"/><path d="M14 3v6h6M9 13h8M9 17h6"/>',
+  pack: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+  slides: '<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M12 16v4M8 20h8"/>',
+  file: '<path d="M6 3h9l5 5v13H6z"/><path d="M14 3v6h6"/>',
 };
 const icon = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
-const NAV = [['home', 'Home'], ['sessions', 'Sessions'], ['account', 'My account']];
+const NAV = [['home', 'Home'], ['sessions', 'Sessions'], ['resources', 'Resources'], ['account', 'My account']];
 $('#nav').innerHTML = NAV.map(([k, l]) => `<a href="#${k}" data-nav="${k}">${icon(k)}${l}</a>`).join('');
 $('#tabbar').innerHTML = NAV.map(([k, l]) => `<a href="#${k}" data-nav="${k}">${icon(k, 22)}${l}</a>`).join('');
 
@@ -291,33 +329,140 @@ function render() {
   if (!reg) return;
   const [page, id] = (location.hash.slice(1) || 'home').split('/');
   $$('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === (page === 'session' ? 'sessions' : page)));
-  const view = { home, sessions: sessionList, session: () => sessionPage(id), account }[page] || home;
-  $('#main').innerHTML = view();
+  const view = { home, sessions: sessionList, session: () => sessionPage(id), resources: resourcesPage, account }[page] || home;
+  $('#main').innerHTML = view() + `<p class="private">${icon('lock', 15)} This portal is just for you. Please don't share your sign-in link or password.</p>`;
   window.scrollTo(0, 0);
   bind();
+  signFiles();
 }
 
-function joinButton(s) {
+// cls: button style; by default green while live and gold otherwise (for dark backgrounds).
+function joinButton(s, cls) {
   if (!live.zoom_link) return '<span class="tag wait">Zoom link coming soon</span>';
-  return `<a class="btn ${isLive(s) ? '' : 'gold'}" href="${esc(safeUrl(live.zoom_link))}" target="_blank" rel="noopener">${icon('video', 18)} Join on Zoom</a>`;
+  return `<a class="btn ${cls ?? (isLive(s) ? '' : 'gold')}" href="${esc(safeUrl(live.zoom_link))}" target="_blank" rel="noopener">${icon('video', 18)} Join on Zoom</a>`;
 }
+
+// ── Times abroad ──
+const ZONES = [['Africa/Lagos', 'Lagos'], ['Africa/Johannesburg', 'Johannesburg'], ['Asia/Dubai', 'Dubai'], ['America/New_York', 'New York']];
+const timeIn = (d, timeZone) => new Date(d).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone }).replace(/\s/g, '').toLowerCase();
+function abroad(d) {
+  let mine = '';
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz && tz !== 'Europe/London' && !ZONES.some(([z]) => z === tz)) {
+      mine = ` · <strong>Your time: ${esc(new Date(d).toLocaleString('en-GB', { weekday: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s(?=[ap]m)/i, ''))}</strong>`;
+    }
+  } catch {}
+  return ZONES.map(([z, n]) => `${timeIn(d, z)} ${n}`).join(' · ') + mine;
+}
+
+// ── Countdown to the next session (ticks every second) ──
+function countdown(t) {
+  const ms = t - Date.now();
+  if (ms <= 0) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return [[Math.floor(ms / 864e5), 'Days'], [Math.floor(ms / 36e5) % 24, 'Hours'], [Math.floor(ms / 6e4) % 60, 'Mins'], [Math.floor(ms / 1e3) % 60, 'Secs']]
+    .map(([n, l]) => `<div><b>${pad(n)}</b><span>${l}</span></div>`).join('');
+}
+setInterval(() => $$('[data-cd]').forEach((el) => {
+  const html = countdown(Number(el.dataset.cd));
+  if (html) { el.innerHTML = html; return; }
+  el.removeAttribute('data-cd'); el.className = 'cd now'; el.textContent = 'Starting now';
+}), 1000);
+
+// ── Calendar ──
+const PORTAL = 'https://lms.thearimatheaacademy.com/';
+const SESSION_MINUTES = 120;
+const calDate = (d) => new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const calTitle = (s) => (/^Week \d+ session$/i.test(s.title) ? `Kingdom School: week ${s.week}` : `Kingdom School: ${s.title}`);
+const calEnd = (s) => new Date(new Date(s.starts_at).getTime() + SESSION_MINUTES * 6e4);
+const calNotes = () => [live.zoom_link && `Join on Zoom: ${live.zoom_link}`, live.zoom_passcode && `Passcode: ${live.zoom_passcode}`, `Student portal: ${PORTAL}`].filter(Boolean).join('\n');
+const googleCal = (s) => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+  action: 'TEMPLATE', text: calTitle(s), dates: `${calDate(s.starts_at)}/${calDate(calEnd(s))}`, details: calNotes(), location: live.zoom_link || 'Online (Zoom)',
+});
+// One .ics file with every upcoming session (Apple Calendar, Outlook, most phones). Each event keeps the
+// same UID, so importing an updated file after a date change updates the event instead of duplicating it.
+function downloadCalendar() {
+  const text = (v) => String(v).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  const fold = (line) => { const out = []; while (line.length > 60) { out.push(line.slice(0, 60)); line = ' ' + line.slice(60); } out.push(line); return out.join('\r\n'); };
+  const now = calDate(new Date());
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//The Arimathea Academy//Kingdom School//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Kingdom School'];
+  for (const s of sessions.filter((x) => new Date(x.starts_at).getTime() + LIVE_WINDOW > Date.now())) {
+    lines.push('BEGIN:VEVENT', `UID:session-${s.id}@thearimatheaacademy.com`, `DTSTAMP:${now}`,
+      `DTSTART:${calDate(s.starts_at)}`, `DTEND:${calDate(calEnd(s))}`, `SUMMARY:${text(calTitle(s))}`,
+      `LOCATION:${text(live.zoom_link || 'Online (Zoom)')}`, `DESCRIPTION:${text(calNotes())}`, `URL:${PORTAL}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT30M', `DESCRIPTION:${text(calTitle(s))} starts in 30 minutes`, 'END:VALARM', 'END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
+  const url = URL.createObjectURL(new Blob([lines.map(fold).join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: 'kingdom-school-sessions.ics' });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  toast('Calendar file downloaded. Open it to add the sessions.');
+}
+
+// ── Session files (workbooks, summary notes, resource packs) and links ──
+const KINDS = { workbook: 'Workbook', summary: 'Summary notes', pack: 'Resource pack', slides: 'Slides', other: 'File' };
+const KIND_ICON = { workbook: 'book', summary: 'note', pack: 'pack', slides: 'slides', other: 'file' };
+const resList = (s) => (Array.isArray(s.resources) ? s.resources : []).filter((r) => r && (r.url || r.file));
+function resLink(r, s) {
+  const where = s ? `<small>Week ${s.week} · ${esc(s.title)}</small>` : '';
+  if (r.file) {
+    const k = KINDS[r.kind] ? r.kind : 'other';
+    // Files are private: the link is filled in with a short-lived signed address once the page has rendered.
+    return `<a href="#" data-file="${esc(r.file)}" aria-disabled="true" target="_blank" rel="noopener">${icon(KIND_ICON[k], 18)}<span>${esc(r.label || KINDS[k])}${where}</span><span class="kind">${KINDS[k]}</span></a>`;
+  }
+  return `<a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${icon('link', 18)}<span>${esc(r.label || r.url)}${where}</span><span class="kind">Link</span></a>`;
+}
+async function signFiles() {
+  const links = $$('[data-file]');
+  if (!links.length) return;
+  const { data, error } = await sb.storage.from('portal-files').createSignedUrls([...new Set(links.map((a) => a.dataset.file))], 3600);
+  if (error) return toast('Some files could not be loaded. Please refresh the page.');
+  const urls = new Map((data || []).filter((d) => d.signedUrl).map((d) => [d.path, d.signedUrl]));
+  links.forEach((a) => { const u = urls.get(a.dataset.file); if (u) { a.href = u; a.removeAttribute('aria-disabled'); } });
+}
+document.addEventListener('click', (e) => {
+  const f = e.target.closest('[data-file][aria-disabled]');
+  if (f) { e.preventDefault(); toast('Just a moment, the file is still loading.'); }
+  if (e.target.closest('[data-ics]')) downloadCalendar();
+});
 
 function home() {
   const nx = nextSession();
   const watched = sessions.filter((s) => done.has(s.id)).length;
   const recorded = sessions.filter((s) => s.recording_url);
   const latest = recorded.at(-1);
+  const kept = sessions.slice().reverse().flatMap((s) => resList(s).map((r) => resLink(r, s)));
+  const start = nx && new Date(nx.starts_at).getTime();
+  const time = esc(live.session_time || '7:00pm UK time');
+  const hero = nx ? `<section class="hero"><div><div class="crumb" style="color:var(--green)">${isLive(nx) ? (start > Date.now() ? 'Starting soon' : 'Happening now') : 'Next live session'} · Week ${nx.week}</div>
+      <div class="when">${esc(longDate(nx.starts_at))}</div><p>UK time · ${esc(nx.title)}${nx.speaker ? ' with ' + esc(nx.speaker) : ''} · Online via Zoom${live.zoom_passcode ? ' · Passcode ' + esc(live.zoom_passcode) : ''}</p>
+      <p class="abroad">${abroad(nx.starts_at)}</p></div>
+      ${isLive(nx) ? `<div class="cd now">${start > Date.now() ? 'Starting soon' : 'Happening now'}</div>` : `<div class="cd" data-cd="${start}" role="timer" aria-label="Time until the next session">${countdown(start)}</div>`}
+      <div class="acts">${joinButton(nx, '')}<button type="button" class="btn ghost" data-ics>${icon('calendar', 18)} Add all sessions to calendar</button><a class="btn ghost" href="${esc(googleCal(nx))}" target="_blank" rel="noopener">Google Calendar</a></div>
+      <p class="hint">The calendar file works with Apple Calendar, Outlook and most phones. Google Calendar adds the next session. Dates can change; we will email you if they do.</p></section>`
+    : '<section class="hero"><div><div class="when">The programme is complete</div><p>All recordings remain available below.</p></div></section>';
+  const welcome = live.welcome_video_url ? `<section class="welcome"><div>${player(live.welcome_video_url, 'A welcome from Pastor Collins')}</div>
+      <div><div class="crumb">Start here</div><h2>A welcome from Pastor Collins</h2><p>Before your first session, watch this welcome from Pastor Collins Imadojemu.</p></div></section>` : '';
+  const rules = [
+    ['Join live on Fridays', `Sessions start at ${time} on Zoom. The Join on Zoom button is always at the top of this page.`],
+    ['Catch up any time', 'After each session, the recording, workbook, summary notes and resource pack are added to that session’s page and to Resources as they become ready.'],
+    ['Can’t get in?', 'Sign in with the email address you registered with. Still locked out? Email <a href="mailto:info@thearimatheaacademy.com">info@thearimatheaacademy.com</a> from that address and we will sort it out.'],
+    ['Need help?', 'Email <a href="mailto:info@thearimatheaacademy.com">info@thearimatheaacademy.com</a> and the team will get back to you.'],
+  ].map(([t, p], i) => `<div><i aria-hidden="true">${i + 1}</i><b>${t}</b><p>${p}</p></div>`).join('');
   return `
     <div class="crumb">Welcome back</div><h1>Hello, ${esc(reg.first_name)}</h1>
-    ${nx ? `<section class="hero"><div><div class="crumb" style="color:var(--green)">${isLive(nx) ? 'Happening now' : 'Next live session'} · Week ${nx.week}</div>
-      <div class="when">${esc(longDate(nx.starts_at))}</div><p>${esc(nx.title)}${nx.speaker ? ' with ' + esc(nx.speaker) : ''} · Online via Zoom${live.zoom_passcode ? ' · Passcode ' + esc(live.zoom_passcode) : ''}</p></div>
-      <div>${joinButton(nx)}</div></section>`
-      : '<section class="hero"><div><div class="when">The programme is complete</div><p>All recordings remain available below.</p></div></section>'}
+    ${hero}
+    ${welcome}
     <div class="stats">
       <div class="stat"><span>Sessions</span><b>${sessions.length}</b></div>
       <div class="stat"><span>Recordings available</span><b>${recorded.length}</b></div>
       <div class="stat"><span>You've watched</span><b>${watched}/${sessions.length}</b><div class="prog"><i style="width:${sessions.length ? (watched / sessions.length) * 100 : 0}%"></i></div></div>
     </div>
+    <h2>Before you start</h2>
+    <div class="panel rules">${rules}</div>
+    ${kept.length ? `<h2>Yours to keep</h2><div class="panel pad res">${kept.slice(0, 3).join('')}</div><p style="margin-top:12px"><a href="#resources">See all resources →</a></p>` : ''}
     ${latest ? `<h2>Latest recording</h2><div class="list">${item(latest)}</div>` : ''}
     <h2>Coming up</h2>
     <div class="list">${sessions.filter((s) => new Date(s.starts_at).getTime() + LIVE_WINDOW > Date.now()).slice(0, 3).map(item).join('') || '<p class="meta">No upcoming sessions.</p>'}</div>
@@ -328,26 +473,37 @@ function sessionList() {
   return `<div class="crumb">15 weeks · Every Friday</div><h1>Sessions</h1><div class="list">${sessions.map(item).join('')}</div>`;
 }
 
+// Videos play inside the portal: YouTube (use "Unlisted"), Vimeo (including private links) or a direct .mp4 file.
 function embed(url) {
   try {
     const u = new URL(url);
-    const yt = u.hostname.includes('youtu') && (u.searchParams.get('v') || (u.hostname === 'youtu.be' && u.pathname.slice(1)) || u.pathname.split('/embed/')[1]);
-    if (yt) return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt)}?rel=0`;
-    const vm = u.hostname.includes('vimeo.com') && u.pathname.match(/\/(\d+)/);
-    if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
+    if (u.hostname.includes('youtu')) {
+      const yt = u.searchParams.get('v') || (u.hostname === 'youtu.be' && u.pathname.slice(1)) || u.pathname.match(/\/(?:embed|shorts|live)\/([\w-]+)/)?.[1];
+      if (yt) return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt)}?rel=0&modestbranding=1`;
+    }
+    if (u.hostname.includes('vimeo.com')) {
+      const vm = u.pathname.match(/(\d{5,})(?:\/([0-9a-f]{6,}))?/);
+      const h = vm?.[2] || u.searchParams.get('h');
+      if (vm) return `https://player.vimeo.com/video/${vm[1]}${h ? '?h=' + encodeURIComponent(h) : ''}`;
+    }
   } catch {}
   return null;
+}
+const directVideo = (url) => { try { return /\.(mp4|webm|m4v|mov)$/i.test(new URL(url).pathname); } catch { return false; } };
+function player(url, title) {
+  const src = embed(url);
+  if (src) return `<div class="video"><iframe src="${esc(src)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(title)}"></iframe></div>`;
+  if (directVideo(url)) return `<div class="video"><video controls preload="metadata" playsinline src="${esc(safeUrl(url))}" title="${esc(title)}"></video></div>`;
+  return `<div class="novideo"><div><b>Video ready</b><p>This video opens on its own page.</p><a class="btn gold" href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${icon('play', 16)} Watch</a></div></div>`;
 }
 
 function sessionPage(id) {
   const s = sessions.find((x) => x.id === id);
   if (!s) return '<h1>Session not found</h1><a href="#sessions">Back to sessions</a>';
-  const src = s.recording_url && embed(s.recording_url);
   const i = sessions.indexOf(s), prev = sessions[i - 1], next = sessions[i + 1];
-  const video = src ? `<div class="video"><iframe src="${esc(src)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(s.title)}"></iframe></div>`
-    : s.recording_url ? `<div class="novideo"><div><b>Recording ready</b><p>This recording opens on its own page.</p><a class="btn gold" href="${esc(safeUrl(s.recording_url))}" target="_blank" rel="noopener">${icon('play', 16)} Watch recording</a></div></div>`
+  const video = s.recording_url ? player(s.recording_url, s.title)
     : `<div class="novideo"><div><b>${new Date(s.starts_at) > new Date() ? 'Live on ' + esc(shortDate(s.starts_at)) : 'Recording coming soon'}</b><p>${esc(longDate(s.starts_at))}</p>${new Date(s.starts_at).getTime() + LIVE_WINDOW > Date.now() ? joinButton(s) : ''}</div></div>`;
-  const res = Array.isArray(s.resources) ? s.resources.filter((r) => r && r.url) : [];
+  const res = resList(s);
   return `
     <a href="#sessions" style="font-size:14px">← All sessions</a>
     <div class="crumb" style="margin-top:14px">Week ${s.week} · ${esc(longDate(s.starts_at))}</div>
@@ -358,11 +514,19 @@ function sessionPage(id) {
       ${s.recording_url ? `<button class="btn ${done.has(s.id) ? 'ghost' : ''}" id="markDone">${icon('check', 16)} ${done.has(s.id) ? 'Watched' : 'Mark as watched'}</button>` : ''}
     </div>
     ${s.description ? `<div class="panel pad" style="white-space:pre-line">${esc(s.description)}</div>` : ''}
-    ${res.length ? `<h2>Resources</h2><div class="panel pad res">${res.map((r) => `<a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${icon('link', 18)}${esc(r.label || r.url)}</a>`).join('')}</div>` : ''}
+    ${res.length ? `<h2>Workbook and resources</h2><div class="panel pad res">${res.map((r) => resLink(r)).join('')}</div>` : ''}
     <div class="row" style="justify-content:space-between;margin-top:28px">
       ${prev ? `<a class="btn ghost" href="#session/${prev.id}">← Week ${prev.week}</a>` : '<span></span>'}
       ${next ? `<a class="btn ghost" href="#session/${next.id}">Week ${next.week} →</a>` : ''}
     </div>`;
+}
+
+function resourcesPage() {
+  const withFiles = sessions.slice().reverse().filter((s) => resList(s).length);
+  return `<div class="crumb">Yours to keep</div><h1>Resources</h1>
+    <p class="lead">Every workbook, summary note and resource pack from the programme, newest first, so you can come back to them at any time.</p>
+    ${withFiles.length ? withFiles.map((s) => `<h2>Week ${s.week} · ${esc(s.title)}</h2><div class="panel pad res">${resList(s).map((r) => resLink(r)).join('')}</div>`).join('')
+      : '<div class="panel pad"><p style="margin:0">Nothing here yet. After each session, its workbook, summary notes and resource pack will appear here.</p></div>'}`;
 }
 
 function account() {

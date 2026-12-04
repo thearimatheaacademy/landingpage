@@ -1018,6 +1018,7 @@ function editStep(s) {
 }
 
 // ── Sessions (student portal) ──
+const FILE_KINDS = { workbook: 'Workbook', summary: 'Summary notes', pack: 'Resource pack', slides: 'Slides', other: 'Other file' };
 let sessList = [];
 loaders.sessions = async () => {
   const { data, error } = await sb.from('sessions').select('*').order('starts_at');
@@ -1032,33 +1033,70 @@ $('#newSession').onclick = () => {
 };
 function editSession(x) {
   const local = new Date(new Date(x.starts_at).getTime() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
-  const resText = (x.resources || []).map((r) => `${r.label || ''} | ${r.url}`).join('\n');
+  const resText = (x.resources || []).filter((r) => r.url && !r.file).map((r) => `${r.label || ''} | ${r.url}`).join('\n');
+  // Uploaded files (private storage): [{ kind, label, file }]. Removed ones are deleted from storage on Save.
+  const files = (x.resources || []).filter((r) => r.file);
+  const before = files.map((f) => f.file);
   $('#dlgBody').innerHTML = `<h3>${x.id ? 'Edit' : 'New'} session</h3>
     <div class="row2"><div class="field"><label>Week</label><input id="xW" type="number" min="1" value="${esc(x.week)}"></div>
     <div class="field"><label>Date &amp; time (your local time)</label><input id="xD" type="datetime-local" value="${local}"></div></div>
     <div class="field"><label>Title</label><input id="xT" value="${esc(x.title)}" placeholder="e.g. Faith and finance"></div>
     <div class="field"><label>Speaker</label><input id="xS" value="${esc(x.speaker)}" placeholder="e.g. Pastor Kingsley Okonkwo"></div>
-    <div class="field"><label>Recording link</label><input id="xR" value="${esc(x.recording_url)}" placeholder="YouTube, Vimeo or Zoom recording link"></div>
+    <div class="field"><label>Recording link</label><input id="xR" value="${esc(x.recording_url)}" placeholder="YouTube, Vimeo or Zoom recording link"><div class="hint">YouTube (set to Unlisted) and Vimeo videos play inside the portal.</div></div>
     <div class="field"><label>Description / notes</label><textarea id="xN" rows="4">${esc(x.description)}</textarea></div>
-    <div class="field"><label>Resources</label><textarea id="xL" rows="3" class="code" placeholder="Slides | https://...">${esc(resText)}</textarea><div class="hint">One per line: <code>Label | https://link</code></div></div>
+    <div class="field"><label>Files for students</label><div id="xFiles"></div>
+      <div class="row2" style="margin-top:10px"><div class="field" style="margin:0"><label for="xFK">Type</label><select id="xFK">${Object.entries(FILE_KINDS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div>
+      <div class="field" style="margin:0"><label for="xFL">Name students see (optional)</label><input id="xFL" placeholder="e.g. Week 1 workbook"></div></div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><input id="xFF" type="file" aria-label="File to upload"><button type="button" class="btn ghost" id="xFU">Upload</button></div>
+      <div class="hint">PDF, Word, PowerPoint, images or zip, up to 50 MB each. Only signed-in students can open them. Press Save after uploading.</div></div>
+    <div class="field"><label>Links</label><textarea id="xL" rows="3" class="code" placeholder="Slides | https://...">${esc(resText)}</textarea><div class="hint">One per line: <code>Label | https://link</code></div></div>
     <label class="check"><input type="checkbox" id="xP" ${x.published ? 'checked' : ''}> Visible to students</label>
     <div class="btns"><button class="btn" id="xGo">Save</button>${x.id ? '<button class="btn danger" id="xDel">Delete</button>' : ''}<button class="btn ghost" onclick="dlg.close()">Cancel</button></div>`;
+  const drawFiles = () => {
+    $('#xFiles').innerHTML = files.length
+      ? files.map((f, i) => `<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #F3ECD6"><span class="pill pending">${esc(FILE_KINDS[f.kind] || 'File')}</span><span style="flex:1;min-width:0">${esc(f.label)}</span><button type="button" class="btn ghost" data-rm="${i}">Remove</button></div>`).join('')
+      : '<div class="hint" style="margin:0">No files yet.</div>';
+  };
+  drawFiles();
+  $('#xFiles').onclick = (e) => { const b = e.target.closest('[data-rm]'); if (b) { files.splice(Number(b.dataset.rm), 1); drawFiles(); } };
+  $('#xFU').onclick = async () => {
+    const f = $('#xFF').files[0];
+    if (!f) return toast('Choose a file first');
+    if (f.size > 50 * 1024 * 1024) return toast('That file is over 50 MB');
+    const kind = $('#xFK').value;
+    const path = `sessions/week-${Number($('#xW').value) || 0}/${Date.now()}-${f.name.replace(/[^\w.-]+/g, '-').slice(-80)}`;
+    $('#xFU').disabled = true; $('#xFU').textContent = 'Uploading…';
+    const { error } = await sb.storage.from('portal-files').upload(path, f, { contentType: f.type || undefined, upsert: false });
+    $('#xFU').disabled = false; $('#xFU').textContent = 'Upload';
+    if (error) return toast(error.message);
+    files.push({ kind, label: $('#xFL').value.trim() || FILE_KINDS[kind], file: path });
+    $('#xFL').value = ''; $('#xFF').value = '';
+    drawFiles(); toast('Uploaded. Press Save to show it to students.');
+  };
   $('#xGo').onclick = async () => {
     if (!$('#xT').value.trim()) return toast('Add a title');
-    const resources = $('#xL').value.split('\n').map((l) => l.split('|').map((v) => v.trim())).filter(([, u]) => u && /^https?:\/\//.test(u)).map(([label, url]) => ({ label, url }));
+    const links = $('#xL').value.split('\n').map((l) => l.split('|').map((v) => v.trim())).filter(([, u]) => u && /^https?:\/\//.test(u)).map(([label, url]) => ({ label, url }));
+    const resources = [...files, ...links];
     const rec = $('#xR').value.trim();
     if (rec && !/^https?:\/\//.test(rec)) return toast('The recording link must start with https://');
     const row = { week: Number($('#xW').value), title: $('#xT').value.trim(), speaker: $('#xS').value.trim() || null, starts_at: new Date($('#xD').value).toISOString(), recording_url: rec || null, description: $('#xN').value.trim() || null, resources, published: $('#xP').checked };
     const { error } = x.id ? await sb.from('sessions').update(row).eq('id', x.id) : await sb.from('sessions').insert(row);
     if (error) return toast(error.message);
+    const removed = before.filter((p) => !files.some((f) => f.file === p));
+    if (removed.length) await sb.storage.from('portal-files').remove(removed);
     dlg.close(); toast('Saved. Students see it straight away.'); loaders.sessions();
   };
-  if ($('#xDel')) $('#xDel').onclick = async () => { if (!confirm('Delete this session?')) return; await sb.from('sessions').delete().eq('id', x.id); dlg.close(); loaders.sessions(); };
+  if ($('#xDel')) $('#xDel').onclick = async () => {
+    if (!confirm('Delete this session and its files?')) return;
+    await sb.from('sessions').delete().eq('id', x.id);
+    if (before.length) await sb.storage.from('portal-files').remove(before);
+    dlg.close(); loaders.sessions();
+  };
   dlg.showModal();
 }
 
 // ── Settings ──
-const SETTING_LABELS = { zoom_link: ['Zoom meeting link', 'Sent in the confirmation email'], zoom_passcode: ['Zoom passcode', 'Optional'], start_date: ['Start date', 'Shown in emails'], session_time: ['Session time', 'Shown in emails'] };
+const SETTING_LABELS = { welcome_video_url: ['Welcome video link', 'Shown at the top of the student portal home page. An unlisted YouTube link, a Vimeo link or a direct .mp4 link; it plays inside the portal. Leave empty to hide it.'], zoom_link: ['Zoom meeting link', 'Sent in the confirmation email'], zoom_passcode: ['Zoom passcode', 'Optional'], start_date: ['Start date', 'Shown in emails'], session_time: ['Session time', 'Shown in emails'] };
 loaders.settings = async () => {
   const { data } = await sb.from('settings').select('*').order('key');
   $('#setForm').innerHTML = (data || []).map((s) => { const [l, h] = SETTING_LABELS[s.key] || [s.key, '']; return `<div class="field"><label>${esc(l)}</label><input name="${esc(s.key)}" value="${esc(s.value)}"><div class="hint">${esc(h)}</div></div>`; }).join('')
