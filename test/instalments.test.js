@@ -84,3 +84,26 @@ test('a £100 discounted fee paid in two £50 parts: emails say 2 of 2, and the 
   assert.match(instalmentEmail({ ...r, amount_due: 15000 }, 'due').html, /PAY INSTALMENT 2 OF 3/);
   assert.doesNotMatch(instalmentEmail({ ...r, amount_due: 15000 }, 'due').html, /discounted/);
 });
+
+test('custom agreed schedule: £20 now, £30 on 31 Dec, £50 on 31 Jan, £50 on 28 Feb', () => {
+  const sched = [{ amount: 2000, due: '2026-12-04' }, { amount: 3000, due: '2026-12-31' }, { amount: 5000, due: '2027-01-31' }, { amount: 5000, due: '2027-02-28' }];
+  const base = { payment_plan: 'instalments', amount_due: 15000, instalment_schedule: sched };
+  // Before paying: £20 now.
+  assert.deepEqual(nextPayment({ ...base, status: 'pending', amount_paid: 0 }), { amount: 2000, instalment: 1, balance: 15000 });
+  const r = { ...base, status: 'paid', amount_paid: 2000, paid_at: '2026-12-04T15:00:00Z' };
+  assert.deepEqual(nextPayment(r), { amount: 3000, instalment: 2, balance: 13000 });
+  assert.equal(instalmentDueDate(r, 2).toISOString(), '2026-12-31T09:00:00.000Z');
+  assert.equal(instalmentDueDate(r, 4).toISOString(), '2027-02-28T09:00:00.000Z');
+  assert.equal(paymentSummary(r), 'your first payment of £20 has been received (the rest is due as agreed: £30 on 31 December 2026, £50 on 31 January 2027 and £50 on 28 February 2027)');
+  assert.match(instalmentEmail(r, 'due').html, /PAY INSTALMENT 2 OF 4 \(£30\)/);
+  // Nothing goes out before 31 December; the "due" email goes on the day.
+  assert.equal(dueKind(r, new Set(), Date.parse('2026-12-30T12:00:00Z')), null);
+  assert.equal(dueKind(r, new Set(), Date.parse('2026-12-31T09:05:00Z')), 'due');
+  // After £50 in total: £50 due 31 Jan; after everything: nothing.
+  assert.deepEqual(nextPayment({ ...r, amount_paid: 5000 }), { amount: 5000, instalment: 3, balance: 10000 });
+  assert.equal(nextPayment({ ...r, amount_paid: 15000 }), null);
+  // A short payment leaves the rest of that instalment due.
+  assert.deepEqual(nextPayment({ ...r, amount_paid: 4000 }), { amount: 1000, instalment: 2, balance: 11000 });
+  // Without a schedule nothing changes.
+  assert.deepEqual(nextPayment({ ...r, instalment_schedule: null }), { amount: 5000, instalment: 1, balance: 13000 });
+});

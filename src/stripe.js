@@ -1,3 +1,4 @@
+import { FEE, gbp, instalmentCount } from './plan.js';
 // Minimal Stripe REST calls (no SDK needed on Workers).
 
 // Pinned so request/response shapes (ui_mode=embedded, invoice fields) don't change under us when the
@@ -30,8 +31,8 @@ export async function createCheckoutSession(env, registrant, next = { amount: 15
     Object.assign(p, {
       'line_items[0][price_data][currency]': 'gbp',
       'line_items[0][price_data][unit_amount]': String(next.amount),
-      'line_items[0][price_data][product_data][name]': `${BOOTCAMP_NAME}: instalment ${next.instalment} of 3`,
-      'line_items[0][price_data][product_data][description]': '£150 paid in 3 monthly instalments of £50 · Every Friday from 11 December 2026 · Zoom',
+      'line_items[0][price_data][product_data][name]': `${BOOTCAMP_NAME}: instalment ${next.instalment} of ${instalmentCount(registrant)}`,
+      'line_items[0][price_data][product_data][description]': `${gbp(registrant.amount_due || FEE)} paid in instalments · Every Friday from 11 December 2026 · Zoom`,
     });
   } else if (env.STRIPE_PRICE_ID) {
     p['line_items[0][price]'] = env.STRIPE_PRICE_ID;
