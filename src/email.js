@@ -79,10 +79,14 @@ export async function sendManual(env, db, ids, subject, html) {
   return { sent: results.filter((r) => r.status === 'sent').length, failed: results.filter((r) => r.status === 'failed').length };
 }
 
-export async function sendLoginEmail(env, db, registrant, link) {
+// `code` is the one-time code for the same sign-in: on iPhone the home-screen app can't open email links
+// (they open in Safari), so students type the code on the sign-in page instead.
+export async function sendLoginEmail(env, db, registrant, link, code) {
+  const codeHtml = /^\d{6,10}$/.test(code || '') ? `<p>Prefer to type a code? On the portal sign-in page, enter your email and this code:</p>
+<p style="margin:16px 0 24px;font:600 30px/1 monospace;letter-spacing:.3em;color:#1E3A1B">${code}</p>` : '';
   const html = `<p>Dear {{first_name}},</p><p>Here is your sign-in link for the Kingdom School student portal:</p>
 <p style="margin:24px 0"><a href="${escapeHtml(link)}" style="background:#23571F;color:#FBF5E3;padding:14px 26px;text-decoration:none;font-weight:600">SIGN IN TO THE PORTAL</a></p>
-<p>The link works once and expires in 1 hour. If you didn't ask for it, you can ignore this email.</p><p>The Arimathea Academy</p>`;
+${codeHtml}<p>The link and code work once and expire in 1 hour. If you didn't ask for them, you can ignore this email.</p><p>The Arimathea Academy</p>`;
   return deliver(env, db, await loadSettings(db), [{ registrant, kind: 'login', ref_id: null, subject: 'Your Kingdom School sign-in link', html }]);
 }
 
