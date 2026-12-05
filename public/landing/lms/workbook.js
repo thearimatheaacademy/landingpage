@@ -43,8 +43,8 @@ function weekPages(w) {
 }
 
 const WB = [
-  { id: 'start', num: '', title: 'Getting started', when: 'Before Week 1', pages: [
-    { key: 'front.covenant', title: 'My personal covenant of commitment.', eyebrow: 'Before we begin',
+  { id: 'start', num: '', title: 'Getting started', when: 'Covenant before Week 1 · letter in Week 1', pages: [
+    { key: 'front.covenant', essential: true, title: 'My personal covenant of commitment.', eyebrow: 'Before we begin',
       quote: 'I understand that transformation requires more than access to knowledge. It requires discipline, intentionality, obedience and action.\n\nI commit to showing up, participating actively, asking questions, completing my assignments and applying the principles I learn.\n\nI will take responsibility for my growth, steward the opportunities presented to me and remain accountable to the vision I have set.\n\nI will not allow fear, procrastination or perfectionism to prevent me from taking the necessary steps towards my purpose.\n\nWith God’s help, I commit to becoming a better steward of my gifts, resources, influence and assignment.\n\nI am not just here to learn. I am here to grow, build, execute and make an impact.',
       fields: [
         { t: 'check', id: 'agree', label: 'I make this commitment.' },
@@ -55,7 +55,7 @@ const WB = [
       intro: 'Write to the person you’ll be at the end of the bootcamp. Describe where you are today, your dreams, what you’re believing God for, who you want to become and the commitments you’re making. Reread it after Week 15, and again in six months.',
       fields: [area('letter', 'Dear future me,', '', 14), { t: 'check', id: 'sealed', label: 'Seal my letter until 9 April 2027 (I can still open it if I need to).' }] },
   ] },
-  { id: 's1', num: 'One', title: 'Before I begin', when: 'Before Week 1', intro: 'Be honest: a clear starting point is what lets you see, and celebrate, how far you’ve come.', pages: [
+  { id: 's1', num: 'One', title: 'Before I begin', when: 'Weeks 1–3, at your own pace', intro: 'Be honest: a clear starting point is what lets you see, and celebrate, how far you’ve come. Only “Why I’m here” and “Where I stand” are needed before Week 1; take the rest over the first three weeks.', pages: [
     { key: 's1.today', title: 'Who am I today?', eyebrow: 'My starting point', fields: [
       pair(area('who', 'Who am I today?'), area('season', 'What season of life am I in?')),
       pair(area('strengths', 'My strengths, gifts and abilities'), area('challenges', 'My greatest challenges')),
@@ -65,9 +65,9 @@ const WB = [
       pair(area('beliefs', 'Limiting beliefs that have held me back'), area('opportunities', 'Opportunities I’m currently overlooking')),
       pair(area('develop', 'Habits I need to develop'), area('letgo', 'Habits I need to let go of')),
     ] },
-    { key: 's1.why', title: 'Why I’m here.', eyebrow: 'My expectations', fields: [
+    { key: 's1.why', essential: true, title: 'Why I’m here.', eyebrow: 'My expectations', fields: [
       area('why', 'Why did I register for this bootcamp?', '', 3),
-      pair(list('expectations', 'My five major expectations', 5), list('questions', 'Questions I want answered', 5)),
+      pair({ ...list('expectations', 'My major expectations', 5), hint: 'Up to five; one or two is fine.' }, { ...list('questions', 'Questions I want answered', 5), hint: 'As many as you have.' }),
       area('problems', 'Problems I’m hoping to solve', '', 3),
     ] },
     { key: 's1.success', title: 'What success looks like.', eyebrow: 'My expectations', fields: [
@@ -75,11 +75,11 @@ const WB = [
       area('results', 'Tangible results I want by 9 April 2027'),
       area('sacrifice', 'What I’m willing to sacrifice or change to get these results'),
     ] },
-    { key: 's1.assessment', title: 'Where I stand.', eyebrow: 'My personal growth assessment',
+    { key: 's1.assessment', essential: true, title: 'Where I stand.', eyebrow: 'My personal growth assessment',
       intro: 'Choose a score for each area: 1 = needs significant improvement, 10 = excellent. You’ll score yourself again at the mid-point and at the end. Focus on the lowest scores; not every area needs the same attention.',
       fields: [{ t: 'scale', id: 'scores' }, { t: 'summary', id: 'scores' }, area('focus', 'The three areas that need most attention', 'Your three lowest scores are shown above.', 3)] },
   ] },
-  { id: 's2', num: 'Two', title: 'My vision & future', when: 'Before Week 1', intro: 'What does the next year look like if you take this seriously, and what has God placed in your hands to make it happen?', pages: [
+  { id: 's2', num: 'Two', title: 'My vision & future', when: 'Weeks 1–3, at your own pace', intro: 'What does the next year look like if you take this seriously, and what has God placed in your hands to make it happen? Take these pages over the first three weeks; there’s no need to finish them before Week 1.', pages: [
     { key: 's2.fromto', title: 'From here to there.', eyebrow: 'Where I am vs where I want to be', intro: 'Make each future box measurable: numbers, dates and finished things.',
       fields: [grid('plan', '', ['Where I am now', 'In 3 months', 'In 6 months', 'In 1 year'], ['Spiritual life', 'Finance', 'Business', 'Leadership', 'Ministry', 'Career', 'Personal development', 'Relationships', 'Community impact'])] },
     { key: 's2.year', title: 'The year ahead.', eyebrow: 'My vision for the next 12 months', fields: [
@@ -241,7 +241,7 @@ function wbField(f, key) {
     case 'pair': return `<div class="wbpair">${f.fields.map((x) => wbField(x, key)).join('')}</div>`;
     case 'heading': return `<h3 class="wbhead">${esc(f.label)}</h3>${f.hint ? `<div class="wbh" style="margin:-6px 0 12px">${esc(f.hint)}</div>` : ''}`;
     case 'group': return `<fieldset class="wbgroup"><legend>${esc(f.label)}</legend>${f.fields.map((x) => wbField(x, key)).join('')}</fieldset>`;
-    case 'list': return `<fieldset class="wbf"><legend>${esc(f.label)}</legend>${Array.from({ length: f.n }, (_, i) => `<div class="wbnum"><span aria-hidden="true">${i + 1}</span><input aria-label="${esc(f.label)} ${i + 1}" ${P(f.id, i)} value="${wbVal(key, [f.id, i])}"></div>`).join('')}</fieldset>`;
+    case 'list': return `<fieldset class="wbf"><legend>${esc(f.label)}</legend>${f.hint ? `<div class="wbh">${esc(f.hint)}</div>` : ''}${Array.from({ length: f.n }, (_, i) => `<div class="wbnum"><span aria-hidden="true">${i + 1}</span><input aria-label="${esc(f.label)} ${i + 1}" ${P(f.id, i)} value="${wbVal(key, [f.id, i])}"></div>`).join('')}</fieldset>`;
     case 'trio': return `<div class="wbtrio">${f.ids.map((id, i) => `<div class="wbf"><label for="${wbId(key, [id])}">${f.labels[i]}</label><textarea id="${wbId(key, [id])}" rows="3" ${P(id)}>${wbVal(key, [id])}</textarea></div>`).join('')}</div>`;
     case 'check': return `<label class="wbcheck"><input type="checkbox" ${P(f.id)} ${wbGet(key, [f.id]) ? 'checked' : ''}> <span>${esc(f.label)}</span></label>`;
     case 'choice': return `<fieldset class="wbf"><legend>${esc(f.label)}</legend>${f.options.map(([v, l]) => `<label class="wbcheck"><input type="radio" name="${wbId(key, [f.id])}" value="${v}" ${P(f.id)} ${wbGet(key, [f.id]) === v ? 'checked' : ''}> <span>${esc(l)}</span></label>`).join('')}${f.hint ? `<div class="wbh">${esc(f.hint)}</div>` : ''}</fieldset>`;
@@ -318,14 +318,18 @@ function wbOverview() {
   const total = WB_PAGES.length, doneN = WB_PAGES.filter((p) => wbPageDone(p.key)).length;
   const nx = typeof nextSession === 'function' ? nextSession() : null;
   const thisWeek = nx && nx.week <= 15 ? `w${nx.week}.prepare` : null;
-  const firstEmpty = WB_PAGES.find((p) => !p.week && !wbPageDone(p.key) && ['start', 's1', 's2'].includes(p.section.id));
+  const essentials = WB_PAGES.filter((p) => p.essential), essDone = essentials.filter((p) => wbPageDone(p.key)).length;
+  const firstEmpty = essentials.find((p) => !wbPageDone(p.key));
   return `<div class="crumb">Your personal workbook</div><h1>The Arimathea Blueprint</h1>
     <p class="lead">From knowledge to action. Over 15 weeks you’ll build your own personal, spiritual, financial, leadership and business strategy. Everything you write here saves automatically and is <strong>private to you</strong>: it isn’t shown to the Academy team.</p>
     <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
       <div class="stat"><span>Pages started</span><b>${doneN}/${total}</b><div class="prog"><i style="width:${(doneN / total) * 100}%"></i></div></div>
-      ${firstEmpty ? `<a class="stat wbgo" href="#workbook/${firstEmpty.key}"><span>Before Week 1</span><b style="font-size:20px">${esc(firstEmpty.title)}</b></a>` : ''}
+      ${firstEmpty ? `<a class="stat wbgo" href="#workbook/${firstEmpty.key}"><span>Before Week 1 · ${essDone + 1} of ${essentials.length}</span><b style="font-size:20px">${esc(firstEmpty.title)}</b></a>` : ''}
       ${thisWeek ? `<a class="stat wbgo" href="#workbook/${thisWeek}"><span>This Friday</span><b style="font-size:20px">Week ${nx.week} workbook</b></a>` : ''}
     </div>
+    <h2 style="margin-top:8px">Start here <span class="wbwhen">Before Week 1 · about 15 minutes</span></h2>
+    <p class="wbh" style="margin:-6px 0 10px">Just these three pages before the first session. Everything else is done week by week, at your own pace.</p>
+    <div class="list">${essentials.map((p) => wbItem(p)).join('')}</div>
     <div class="row" style="margin:6px 0 4px"><button type="button" class="btn ghost" data-wbprint>${icon('note', 16)} Print or save as PDF</button></div>
     <p class="wbh">Prefer paper? The printable workbook is under Resources. You can also print your typed answers at any time.</p>
     ${WB.map((s) => `<h2>${s.num ? `Section ${s.num} · ` : ''}${esc(s.title)} <span class="wbwhen">${esc(s.when)}</span></h2>${s.intro ? `<p class="wbh" style="margin:-6px 0 10px">${esc(s.intro)}</p>` : ''}
