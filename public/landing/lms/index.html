@@ -327,10 +327,16 @@ const I = {
 };
 const icon = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
 const NAV = [['home', 'Home'], ['sessions', 'Sessions'], ['workbook', 'Workbook'], ['resources', 'Resources'], ['account', 'My account']];
-$('#nav').innerHTML = NAV.map(([k, l]) => `<a href="#${k}" data-nav="${k}">${icon(k)}${l}</a>`).join('');
-$('#tabbar').innerHTML = NAV.map(([k, l]) => `<a href="#${k}" data-nav="${k}">${icon(k, 22)}${l}</a>`).join('');
+function buildNav() {
+  const items = NAV.filter(([k]) => k !== 'workbook' || newFeatures);
+  $('#nav').innerHTML = items.map(([k, l]) => `<a href="#${k}" data-nav="${k}">${icon(k)}${l}</a>`).join('');
+  $('#tabbar').innerHTML = items.map(([k, l]) => `<a href="#${k}" data-nav="${k}">${icon(k, 22)}${l}</a>`).join('');
+  $('#tabbar').style.gridTemplateColumns = `repeat(${items.length},1fr)`;
+}
 
 let sb, me = null, reg = null, sessions = [], done = new Set(), live = {};
+// The workbook and the "add to your phone" card: admins always; students once Dashboard → Settings says "everyone".
+let isAdmin = false, newFeatures = false;
 
 
 // Visiting ?reset clears the saved sign-in on this device and reloads (escape hatch if the page is stuck).
@@ -367,19 +373,20 @@ async function start(session) {
   me = session.user;
   if (location.hash.includes('access_token')) history.replaceState(null, '', location.pathname + '#home');
 
-  const [{ data: regs }, { data: rows }, { data: prog }, { data: details }] = await Promise.all([
+  const [{ data: regs }, { data: rows }, { data: prog }, { data: details }, , { data: adminRow }] = await Promise.all([
     // Always the signed-in person's own registration (admins can read everyone's).
     sb.from('registrants').select('first_name, last_name, email, status, paid_at').eq('status', 'paid').eq('email', session.user.email).limit(1),
     sb.from('sessions').select('*').order('starts_at'),
     sb.from('session_progress').select('session_id'),
     sb.rpc('student_live_details'),
     wbLoad().catch((e) => console.error(e)),
+    sb.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle(),
   ]);
   reg = regs?.[0];
+  isAdmin = !!adminRow;
   // Admins see the portal as a student would, without needing a paid registration.
   if (!reg) {
-    const { data: admin } = await sb.from('admins').select('user_id').eq('user_id', me.id).maybeSingle();
-    if (admin) {
+    if (isAdmin) {
       const [first, ...rest] = (me.user_metadata?.name || me.user_metadata?.full_name || me.email.split('@')[0]).split(/\s+/);
       reg = { first_name: first || 'Admin', last_name: rest.join(' ') || '(admin)', email: me.email, status: 'paid' };
     }
@@ -388,6 +395,8 @@ async function start(session) {
   sessions = rows || [];
   done = new Set((prog || []).map((p) => p.session_id));
   live = details?.[0] || {};
+  newFeatures = isAdmin || live.new_features === 'everyone';
+  buildNav();
 
   const name = `${reg.first_name} ${reg.last_name}`;
   $('#meName').textContent = name; $('#meEmail').textContent = me.email;
@@ -459,7 +468,7 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); inst
 window.addEventListener('appinstalled', () => { installPrompt = null; toast('Added. Open Kingdom School from your home screen.'); render(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register(location.pathname.startsWith('/landing/lms') ? '/landing/lms/sw.js' : '/sw.js').catch(() => {});
 function installCard(dismissable) {
-  if (standalone() || (!installPrompt && !isPhone())) return '';
+  if (!newFeatures || standalone() || (!installPrompt && !isPhone())) return '';
   if (dismissable) { try { if (localStorage.getItem('installHidden')) return ''; } catch {} }
   const how = installPrompt ? '<button type="button" class="btn" data-install>Add to home screen</button>'
     : isIOS() ? `<ol class="steps"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button ${SHARE_ICON}</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>`
@@ -481,8 +490,9 @@ function render() {
   if (!reg) return;
   const [page, id] = (location.hash.slice(1) || 'home').split('/');
   $$('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === (page === 'session' ? 'sessions' : page)));
-  const view = { home, sessions: sessionList, session: () => sessionPage(id), workbook: () => workbookView(id), resources: resourcesPage, account }[page] || home;
-  $('#main').innerHTML = view() + `<p class="private">${icon('lock', 15)} This portal is just for you. Please don't share your sign-in link or password.</p>`;
+  const view = { home, sessions: sessionList, session: () => sessionPage(id), workbook: newFeatures ? () => workbookView(id) : home, resources: resourcesPage, account }[page] || home;
+  const banner = isAdmin && live.new_features !== 'everyone' ? '<div class="note ok adminpv"><b>Admin preview.</b> The Workbook and the “Add the portal to your phone” card are visible to admins only. Turn them on for students in Dashboard → Settings → Workbook and phone app.</div>' : '';
+  $('#main').innerHTML = banner + view() + `<p class="private">${icon('lock', 15)} This portal is just for you. Please don't share your sign-in link or password.</p>`;
   window.scrollTo(0, 0);
   bind();
   signFiles();
@@ -608,7 +618,7 @@ function home() {
     ${hero}
     ${installCard(true)}
     ${welcome}
-    ${wbData ? (() => { const n = WB_PAGES.filter((p) => wbPageDone(p.key)).length; const wk = nx && nx.week <= 15 ? nx.week : null;
+    ${wbData && newFeatures ? (() => { const n = WB_PAGES.filter((p) => wbPageDone(p.key)).length; const wk = nx && nx.week <= 15 ? nx.week : null;
       return `<section class="panel pad wbhome"><div><div class="crumb">Your personal workbook</div><h2 style="margin:4px 0 6px">The Arimathea Blueprint</h2>
         <p style="margin:0;color:var(--sub)">${n ? `You’ve started ${n} of ${WB_PAGES.length} pages.` : 'Start with your covenant, your starting point and your vision before Week 1.'} Your answers save as you type and are private to you.</p>
         <div class="prog" style="max-width:420px"><i style="width:${(n / WB_PAGES.length) * 100}%"></i></div></div>
@@ -672,7 +682,7 @@ function sessionPage(id) {
       ${s.recording_url ? `<button class="btn ${done.has(s.id) ? 'ghost' : ''}" id="markDone">${icon('check', 16)} ${done.has(s.id) ? 'Watched' : 'Mark as watched'}</button>` : ''}
     </div>
     ${s.description ? `<div class="panel pad" style="white-space:pre-line">${esc(s.description)}</div>` : ''}
-    ${s.week <= 15 ? `<div class="row" style="margin:14px 0 0"><a class="btn ghost" href="#workbook/w${s.week}.prepare">${icon('workbook', 16)} Open Week ${s.week} in my workbook</a></div>` : ''}
+    ${s.week <= 15 && newFeatures ? `<div class="row" style="margin:14px 0 0"><a class="btn ghost" href="#workbook/w${s.week}.prepare">${icon('workbook', 16)} Open Week ${s.week} in my workbook</a></div>` : ''}
     ${res.length ? `<h2>Files and resources</h2><div class="panel pad res">${res.map((r) => resLink(r)).join('')}</div>` : ''}
     <div class="row" style="justify-content:space-between;margin-top:28px">
       ${prev ? `<a class="btn ghost" href="#session/${prev.id}">← Week ${prev.week}</a>` : '<span></span>'}

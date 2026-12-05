@@ -1096,10 +1096,18 @@ function editSession(x) {
 }
 
 // ── Settings ──
-const SETTING_LABELS = { welcome_video_url: ['Welcome video link', 'Shown at the top of the student portal home page. An unlisted YouTube link, a Vimeo link or a direct .mp4 link; it plays inside the portal. Leave empty to hide it.'], zoom_link: ['Zoom meeting link', 'Sent in the confirmation email'], zoom_passcode: ['Zoom passcode', 'Optional'], start_date: ['Start date', 'Shown in emails'], session_time: ['Session time', 'Shown in emails'] };
+const SETTING_LABELS = { portal_new_features: ['Workbook and phone app', 'Who sees the Arimathea Blueprint workbook and the “Add the portal to your phone” card in the student portal. Keep on “Admins only” until Pastor Collins approves, then choose “Everyone” and save.'], welcome_video_url: ['Welcome video link', 'Shown at the top of the student portal home page. An unlisted YouTube link, a Vimeo link or a direct .mp4 link; it plays inside the portal. Leave empty to hide it.'], zoom_link: ['Zoom meeting link', 'Sent in the confirmation email'], zoom_passcode: ['Zoom passcode', 'Optional'], start_date: ['Start date', 'Shown in emails'], session_time: ['Session time', 'Shown in emails'] };
 loaders.settings = async () => {
   const { data } = await sb.from('settings').select('*').order('key');
-  $('#setForm').innerHTML = (data || []).map((s) => { const [l, h] = SETTING_LABELS[s.key] || [s.key, '']; return `<div class="field"><label>${esc(l)}</label><input name="${esc(s.key)}" value="${esc(s.value)}"><div class="hint">${esc(h)}</div></div>`; }).join('')
+  const CHOICES = { portal_new_features: [['admins', 'Admins only (preview)'], ['everyone', 'Everyone (all students)']] };
+  $('#setForm').innerHTML = (data || []).map((s) => {
+    const [l, h] = SETTING_LABELS[s.key] || [s.key, ''];
+    const id = 'set-' + s.key.replace(/[^a-z0-9_]/gi, '');
+    const input = CHOICES[s.key]
+      ? `<select id="${id}" name="${esc(s.key)}">${CHOICES[s.key].map(([v, t]) => `<option value="${v}"${s.value === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`
+      : `<input id="${id}" name="${esc(s.key)}" value="${esc(s.value)}">`;
+    return `<div class="field"><label for="${id}">${esc(l)}</label>${input}<div class="hint">${esc(h)}</div></div>`;
+  }).join('')
     + '<div class="btns"><button class="btn">Save settings</button><button type="button" class="btn ghost" id="pwBtn">Change my password</button></div>';
   $('#pwBtn').onclick = changePassword;
 };

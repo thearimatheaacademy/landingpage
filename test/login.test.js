@@ -17,5 +17,5 @@ test('sign-in email carries the link and, for the phone app, the one-time code',
   // No code (or anything that isn't digits) means no code paragraph.
   emails = [];
   await sendLoginEmail(env, createClient(), reg, 'https://auth.example/verify?x=2', '<b>');
-  assert.doesNotMatch(emails[0].html, /enter this code/);
+  assert.doesNotMatch(emails[0].html, /this code/);
 });

@@ -80,9 +80,9 @@ export async function sendManual(env, db, ids, subject, html) {
 }
 
 // `code` is the one-time code for the same sign-in: on iPhone the home-screen app can't open email links
-// (they open in Safari), so students type the code into the app instead.
+// (they open in Safari), so students type the code on the sign-in page instead.
 export async function sendLoginEmail(env, db, registrant, link, code) {
-  const codeHtml = /^\d{6,10}$/.test(code || '') ? `<p>Using the Kingdom School app on your phone? Open it, type your email, then enter this code:</p>
+  const codeHtml = /^\d{6,10}$/.test(code || '') ? `<p>Prefer to type a code? On the portal sign-in page, enter your email and this code:</p>
 <p style="margin:16px 0 24px;font:600 30px/1 monospace;letter-spacing:.3em;color:#1E3A1B">${code}</p>` : '';
   const html = `<p>Dear {{first_name}},</p><p>Here is your sign-in link for the Kingdom School student portal:</p>
 <p style="margin:24px 0"><a href="${escapeHtml(link)}" style="background:#23571F;color:#FBF5E3;padding:14px 26px;text-decoration:none;font-weight:600">SIGN IN TO THE PORTAL</a></p>
