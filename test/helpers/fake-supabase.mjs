@@ -95,7 +95,7 @@ export function createClient() {
     rpc: async (name, args) => rpcs[name](args),
     auth: { admin: {
       createUser: async ({ email }) => DB.users.find((u) => u.email === email) ? { data: { user: null }, error: { message: 'already registered' } } : (DB.users.push({ id: 'U-' + email, email }), { data: { user: { id: 'U-' + email } }, error: null }),
-      generateLink: async ({ email }) => { const u = DB.users.find((x) => x.email === email); return { data: { user: u, properties: { action_link: 'https://auth.example/verify?user=' + u.id } }, error: null }; },
+      generateLink: async ({ email }) => { const u = DB.users.find((x) => x.email === email); return { data: { user: u, properties: { action_link: 'https://auth.example/verify?user=' + u.id, email_otp: '123456' } }, error: null }; },
     }, getUser: async () => ({ data: null, error: { message: 'x' } }) },
   };
 }

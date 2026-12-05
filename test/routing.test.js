@@ -57,6 +57,18 @@ test('dashboard and LMS keep working on their subdomains', async () => {
   assert.equal(served.at(-1), '/landing/img/gold-texture.jpg');
 });
 
+test('the portal installs as an app: its service worker is served from the subdomain root', async () => {
+  const sw = await get('https://lms.thearimatheaacademy.com/sw.js');
+  assert.equal(sw.status, 200);
+  assert.equal(served.at(-1), '/landing/lms/sw.js');
+  assert.match(sw.headers.get('content-type'), /javascript/);
+  assert.equal(sw.headers.get('cache-control'), 'no-cache');
+  // Only the portal has one; the dashboard's /sw.js goes home like any other unknown path.
+  assert.equal((await get('https://dashboard.thearimatheaacademy.com/sw.js')).status, 302);
+  await get('https://lms.thearimatheaacademy.com/landing/lms/manifest.webmanifest');
+  assert.equal(served.at(-1), '/landing/lms/manifest.webmanifest');
+});
+
 test('preview: dashboard and portal stay on the preview address; links point at it; no emails from cron', async () => {
   const p = { ...env, PREVIEW: 'true', SUPABASE_SERVICE_ROLE_KEY: 'test', PREVIEW_PASSWORD: 'open sesame' };
   const host = 'https://landingpage-preview.example.workers.dev';

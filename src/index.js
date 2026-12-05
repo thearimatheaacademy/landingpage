@@ -35,6 +35,11 @@ export default {
       // Browsers request these from the site root automatically.
       const rootIcons = { '/favicon.ico': 'favicon.ico', '/apple-touch-icon.png': 'apple-touch-icon.png' };
       if (rootIcons[url.pathname]) return env.ASSETS.fetch(new Request(new URL(`${LEGACY}/icons/${rootIcons[url.pathname]}`, url), request));
+      // The portal installs as an app; its service worker must be served from the root to control the whole subdomain.
+      if (url.pathname === '/sw.js' && app[1] === `${LEGACY}/lms/`) {
+        const sw = await env.ASSETS.fetch(new Request(new URL(`${LEGACY}/lms/sw.js`, url), request));
+        return new Response(sw.body, { status: sw.status, headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' } });
+      }
       if (url.pathname === '/') return withHeaders(await env.ASSETS.fetch(new Request(new URL(app[1], url), request)));
       if (!url.pathname.startsWith(`${LEGACY}/`)) return Response.redirect(`${url.origin}/`, 302);
     } else {
@@ -333,9 +338,9 @@ async function claimAfterPayment(url, env, db, ctx) {
   // Paying proves payment, not ownership of the email typed into the form. Only sign the browser in
   // directly when this checkout just created the account; an existing account (e.g. an admin's) gets
   // its sign-in link by email, so only the real mailbox owner can use it.
-  const { link, created } = await magicLink(env, db, registrant, env.LMS_URL);
+  const { link, code, created } = await magicLink(env, db, registrant, env.LMS_URL);
   if (created) return Response.redirect(link, 302);
-  if (!(await recentlySentLogin(db, registrant.id))) await sendLoginEmail(env, db, registrant, link);
+  if (!(await recentlySentLogin(db, registrant.id))) await sendLoginEmail(env, db, registrant, link, code);
   return Response.redirect(`${env.LMS_URL}?check-email=1`, 302);
 }
 
@@ -351,19 +356,20 @@ async function sendLoginLink(request, env, db) {
   const addr = clean(email, 254).toLowerCase();
   const { data: registrant } = await db.from('registrants').select('*').eq('email', addr).eq('status', 'paid').maybeSingle();
   if (registrant && !(await recentlySentLogin(db, registrant.id))) {
-    await sendLoginEmail(env, db, registrant, (await magicLink(env, db, registrant, env.LMS_URL)).link);
+    const { link, code } = await magicLink(env, db, registrant, env.LMS_URL);
+    await sendLoginEmail(env, db, registrant, link, code);
   }
   return json({ ok: true });
 }
 
-// Returns a sign-in link for the registrant's email, and whether this call created the account.
+// Returns a sign-in link (and the matching one-time code) for the registrant's email, and whether this call created the account.
 async function magicLink(env, db, registrant, redirectTo) {
   const { data: made, error: createErr } = await db.auth.admin.createUser({ email: registrant.email, email_confirm: true, user_metadata: { name: `${registrant.first_name} ${registrant.last_name}` } });
   const created = !createErr && !!made?.user;
   const { data, error } = await db.auth.admin.generateLink({ type: 'magiclink', email: registrant.email, options: { redirectTo } });
   if (error) throw error;
   if (data.user && registrant.user_id !== data.user.id) await db.from('registrants').update({ user_id: data.user.id }).eq('id', registrant.id);
-  return { link: data.properties.action_link, created };
+  return { link: data.properties.action_link, code: data.properties.email_otp, created };
 }
 
 // A paid bootcamp Checkout Session: in full (marks paid) or one instalment (recorded in bootcamp_payments).
