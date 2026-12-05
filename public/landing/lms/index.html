@@ -40,7 +40,7 @@ main{margin-left:var(--side);padding:30px 36px 60px;min-height:100vh;max-width:c
   .side{display:none}
   main{margin:0;padding:84px 16px 100px}
   .mtop{display:flex;position:fixed;top:0;left:0;right:0;height:60px;background:var(--forest);align-items:center;justify-content:space-between;padding:0 16px;color:var(--gold);font:600 12px Oswald,sans-serif;letter-spacing:.28em;z-index:5}
-  .tabbar{display:grid;position:fixed;bottom:0;left:0;right:0;background:var(--forest);grid-template-columns:repeat(4,1fr);padding:8px 0 calc(10px + env(safe-area-inset-bottom));z-index:5}
+  .tabbar{display:grid;position:fixed;bottom:0;left:0;right:0;background:var(--forest);grid-template-columns:repeat(5,1fr);padding:8px 0 calc(10px + env(safe-area-inset-bottom));z-index:5}
   .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;color:#9fb098;font-size:11px;text-decoration:none}
   .tabbar a.on{color:var(--gold)}
 }
@@ -114,8 +114,103 @@ h2{font:600 19px Oswald,sans-serif;color:var(--green);margin:30px 0 12px;letter-
 .res .kind{font:500 11px Oswald,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8A6420;white-space:nowrap}
 .res a[aria-disabled]{opacity:.6}
 .lead{margin:-6px 0 18px;color:var(--sub);max-width:680px}
+.wbhome{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;margin-bottom:24px}
+@media(max-width:700px){.wbhome{grid-template-columns:1fr}}
 .private{display:flex;gap:8px;align-items:center;justify-content:center;margin:48px 0 0;font-size:13px;color:var(--sub);text-align:center}
 video{width:100%;height:100%;background:#111}
+
+/* Workbook */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wbform{display:block}
+.wbf{margin:0 0 18px;border:0;padding:0;min-width:0}
+.wbf label,.wbf legend{display:block;font-weight:600;font-size:14px;margin-bottom:6px;padding:0;color:var(--ink)}
+.wbh{font-size:13px;color:var(--sub);margin:-2px 0 8px}
+.wbf textarea,.wbf input:not([type=checkbox]):not([type=radio]),.wbf select,.wbtracker select,.wbtracker input,.wbhab input:not([type=checkbox]){width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #cfc4a0;background:#fffdf6;color:var(--ink);resize:vertical}
+.wbf textarea:focus,.wbf input:focus,.wbtracker select:focus,.wbtracker input:focus,.wbhab input:focus{outline:2px solid var(--green);outline-offset:1px}
+.wbpair,.wbtrio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.wbtrio{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.wbpair,.wbtrio{grid-template-columns:1fr}}
+.wbhead{font:600 17px Oswald,sans-serif;color:var(--green);letter-spacing:.02em;margin:8px 0 12px}
+.wbgroup{border:1px solid var(--line);padding:14px 16px 2px;margin:0 0 18px}
+.wbgroup legend{font:600 15px Oswald,sans-serif;color:var(--green);letter-spacing:.06em;padding:0 6px}
+.wbnum{display:grid;grid-template-columns:28px 1fr;align-items:center;gap:8px;margin-bottom:8px}
+.wbnum span{font:400 22px Anton,sans-serif;color:#B8862E}
+.wbcheck{display:flex!important;gap:10px;align-items:flex-start;font-weight:500!important;min-height:44px;padding:10px 0;cursor:pointer}
+.wbcheck input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--green);flex:none}
+.wbcheckrow{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:4px 14px;align-items:center;border-top:1px solid #F3ECD6}
+@media(max-width:600px){.wbcheckrow{grid-template-columns:1fr;padding-bottom:10px}}
+.wbsmart{border:1px solid var(--line);margin-bottom:18px}
+.wbsm{display:grid;grid-template-columns:52px 1fr;border-top:1px solid var(--line)}
+.wbsm:first-child{border-top:0}
+.wbsm b{background:var(--forest);color:var(--gold);font:400 26px Anton,sans-serif;display:grid;place-items:center}
+.wbsm .wbf{margin:0;padding:12px 14px}
+.wbgrid{display:flex;flex-direction:column;gap:10px}
+.wbrow{border:1px solid var(--line);padding:12px 14px;background:#FFFCF2}
+.wbrowlabel{font:600 13px Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8A6420;margin-bottom:8px}
+.wbcells{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.wbcells label{display:block;font-weight:500;font-size:12.5px;color:var(--sub);margin:0}
+.wbcells span{display:block;margin-bottom:4px}
+.wbcells textarea{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid #cfc4a0;background:#fff;resize:vertical}
+.wbadd{margin-top:10px}
+.wbscale{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.wbscale fieldset{border:0;border-top:1px solid #F3ECD6;padding:10px 0;margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+.wbscale legend{float:left;font-weight:600;font-size:14px;padding:0}
+.wbprior{display:inline-block;margin-left:10px;font-weight:400;font-size:12.5px;color:var(--sub)}
+.wbdots{display:grid;grid-template-columns:repeat(10,40px);gap:4px}
+.wbdots label{position:relative;cursor:pointer}
+.wbdots input{position:absolute;opacity:0;inset:0}
+.wbdots span{display:grid;place-items:center;height:40px;border:1px solid #cfc4a0;background:#fff;font-weight:600;font-size:14px}
+.wbdots input:checked+span{background:var(--green);color:var(--cream);border-color:var(--green)}
+.wbdots input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
+@media(max-width:760px){.wbscale fieldset{grid-template-columns:1fr}.wbdots{grid-template-columns:repeat(5,minmax(44px,1fr))}.wbdots span{height:44px}}
+.wbsummary{background:#F3E9CB;padding:12px 16px;margin:0 0 18px;font-size:14px}
+.wbtracker{display:flex;flex-direction:column}
+.wbtrow{display:grid;grid-template-columns:90px minmax(0,1fr) minmax(0,300px);gap:10px 16px;align-items:center;padding:12px 0;border-top:1px solid #F3ECD6}
+.wbtw{font:500 14px Oswald,sans-serif;letter-spacing:.08em;color:var(--green)}
+.wbtw small{display:block;font:400 12px Poppins,sans-serif;color:var(--sub);letter-spacing:0}
+.wbta{font-size:14px}
+.wbtst{display:grid;grid-template-columns:130px 1fr;gap:8px}
+@media(max-width:760px){.wbtrow{grid-template-columns:1fr}.wbtst{grid-template-columns:1fr 1fr}}
+.wbhabits{display:flex;flex-direction:column;gap:12px}
+.wbhab{border-top:1px solid #F3ECD6;padding-top:12px}
+.wbweeks{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;margin-top:8px}
+.wbweeks label{position:relative;cursor:pointer}
+.wbweeks input{position:absolute;opacity:0;inset:0}
+.wbweeks span{display:grid;place-items:center;height:44px;border:1px solid #cfc4a0;background:#fff;font-size:12px;color:var(--sub)}
+.wbweeks input:checked+span{background:var(--green);color:var(--cream);border-color:var(--green)}
+.wbweeks input:focus-visible+span{outline:2px solid var(--green)}
+@media(max-width:760px){.wbweeks{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.wbquote{margin:0 0 20px;background:var(--forest);color:var(--text-on-dark,#E8E2CC);padding:22px 26px;font-size:15px}
+.wbquote p{margin:0 0 10px}.wbquote p:last-child{margin:0;color:var(--gold);font-weight:600}
+.wbsealed{text-align:center}.wbsealed p{color:var(--sub)}
+.wbbar{position:sticky;bottom:0;background:var(--cream);padding:10px 0;font-size:13px;color:var(--sub);border-top:1px solid var(--line);margin-top:8px}
+.wbbar .bad,#wbStatus.bad{color:var(--err)}
+@media(max-width:820px){.wbbar{bottom:72px}}
+.wbtabs{display:flex;gap:6px;margin:-6px 0 18px;flex-wrap:wrap}
+.wbtabs a{font:500 13px Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;padding:10px 14px;border:1px solid var(--line);background:#fff;min-height:44px;display:flex;align-items:center}
+.wbtabs a.on{background:var(--forest);color:var(--gold);border-color:var(--forest)}
+.wbwhen{font:400 12px Poppins,sans-serif;color:var(--sub);letter-spacing:0;margin-left:8px}
+.wbitem{grid-template-columns:40px 1fr auto}
+.wbtick{width:28px;height:28px;border:1px solid #cfc4a0;display:grid;place-items:center;justify-self:center;color:var(--cream)}
+.wbtick.on{background:var(--green);border-color:var(--green)}
+a.stat.wbgo{text-decoration:none;color:inherit}
+a.stat.wbgo:hover{border-color:#d9cea8;background:#FFFCF2}
+a.stat.wbgo b{color:var(--green)}
+#wbPrint{display:none}
+@media print{
+  body.printing>*:not(#wbPrint){display:none!important}
+  body.printing #wbPrint{display:block;font:11pt/1.5 Poppins,sans-serif;color:#000}
+  #wbPrint header{border-bottom:2px solid #23571F;margin-bottom:18px}
+  #wbPrint header div,#wbPrint .eb{font:600 9pt Oswald,sans-serif;letter-spacing:.2em;color:#8A6420;text-transform:uppercase}
+  #wbPrint h1{font:400 26pt Anton,sans-serif;color:#23571F;margin:4px 0}
+  #wbPrint section{break-inside:avoid-page;margin-bottom:22px}
+  #wbPrint h2{font:400 16pt Anton,sans-serif;color:#23571F;margin:2px 0 8px;text-transform:uppercase}
+  #wbPrint h4{font:600 10.5pt Poppins,sans-serif;margin:10px 0 2px}
+  #wbPrint h4.grp{font:600 12pt Oswald,sans-serif;color:#23571F}
+  #wbPrint p{margin:0 0 6px}
+  #wbPrint table{border-collapse:collapse;width:100%;margin:6px 0;font-size:9.5pt}
+  #wbPrint th,#wbPrint td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top}
+}
 
 /* Login */
 .auth{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
@@ -189,6 +284,7 @@ input:focus{outline:2px solid var(--green);outline-offset:1px}
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/landing/lms/workbook.js"></script>
 <script>
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -207,6 +303,7 @@ const I = {
   link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
   check: '<path d="M4 12l5 5L20 6"/>',
   video: '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/>',
+  workbook: '<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-4a2 2 0 0 0-2 2"/><path d="M20 4v14h-6"/>',
   resources: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
@@ -217,7 +314,7 @@ const I = {
   file: '<path d="M6 3h9l5 5v13H6z"/><path d="M14 3v6h6"/>',
 };
 const icon = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
-const NAV = [['home', 'Home'], ['sessions', 'Sessions'], ['resources', 'Resources'], ['account', 'My account']];
+const NAV = [['home', 'Home'], ['sessions', 'Sessions'], ['workbook', 'Workbook'], ['resources', 'Resources'], ['account', 'My account']];
 $('#nav').innerHTML = NAV.map(([k, l]) => `<a href="#${k}" data-nav="${k}">${icon(k)}${l}</a>`).join('');
 $('#tabbar').innerHTML = NAV.map(([k, l]) => `<a href="#${k}" data-nav="${k}">${icon(k, 22)}${l}</a>`).join('');
 
@@ -264,6 +361,7 @@ async function start(session) {
     sb.from('sessions').select('*').order('starts_at'),
     sb.from('session_progress').select('session_id'),
     sb.rpc('student_live_details'),
+    wbLoad().catch((e) => console.error(e)),
   ]);
   reg = regs?.[0];
   // Admins see the portal as a student would, without needing a paid registration.
@@ -329,7 +427,7 @@ function render() {
   if (!reg) return;
   const [page, id] = (location.hash.slice(1) || 'home').split('/');
   $$('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === (page === 'session' ? 'sessions' : page)));
-  const view = { home, sessions: sessionList, session: () => sessionPage(id), resources: resourcesPage, account }[page] || home;
+  const view = { home, sessions: sessionList, session: () => sessionPage(id), workbook: () => workbookView(id), resources: resourcesPage, account }[page] || home;
   $('#main').innerHTML = view() + `<p class="private">${icon('lock', 15)} This portal is just for you. Please don't share your sign-in link or password.</p>`;
   window.scrollTo(0, 0);
   bind();
@@ -455,6 +553,11 @@ function home() {
     <div class="crumb">Welcome back</div><h1>Hello, ${esc(reg.first_name)}</h1>
     ${hero}
     ${welcome}
+    ${wbData ? (() => { const n = WB_PAGES.filter((p) => wbPageDone(p.key)).length; const wk = nx && nx.week <= 15 ? nx.week : null;
+      return `<section class="panel pad wbhome"><div><div class="crumb">Your personal workbook</div><h2 style="margin:4px 0 6px">The Arimathea Blueprint</h2>
+        <p style="margin:0;color:var(--sub)">${n ? `You’ve started ${n} of ${WB_PAGES.length} pages.` : 'Start with your covenant, your starting point and your vision before Week 1.'} Your answers save as you type and are private to you.</p>
+        <div class="prog" style="max-width:420px"><i style="width:${(n / WB_PAGES.length) * 100}%"></i></div></div>
+        <div class="row">${wk ? `<a class="btn" href="#workbook/w${wk}.prepare">Week ${wk} workbook</a>` : ''}<a class="btn ghost" href="#workbook">Open workbook</a></div></section>`; })() : ''}
     <div class="stats">
       <div class="stat"><span>Sessions</span><b>${sessions.length}</b></div>
       <div class="stat"><span>Recordings available</span><b>${recorded.length}</b></div>
@@ -514,7 +617,8 @@ function sessionPage(id) {
       ${s.recording_url ? `<button class="btn ${done.has(s.id) ? 'ghost' : ''}" id="markDone">${icon('check', 16)} ${done.has(s.id) ? 'Watched' : 'Mark as watched'}</button>` : ''}
     </div>
     ${s.description ? `<div class="panel pad" style="white-space:pre-line">${esc(s.description)}</div>` : ''}
-    ${res.length ? `<h2>Workbook and resources</h2><div class="panel pad res">${res.map((r) => resLink(r)).join('')}</div>` : ''}
+    ${s.week <= 15 ? `<div class="row" style="margin:14px 0 0"><a class="btn ghost" href="#workbook/w${s.week}.prepare">${icon('workbook', 16)} Open Week ${s.week} in my workbook</a></div>` : ''}
+    ${res.length ? `<h2>Files and resources</h2><div class="panel pad res">${res.map((r) => resLink(r)).join('')}</div>` : ''}
     <div class="row" style="justify-content:space-between;margin-top:28px">
       ${prev ? `<a class="btn ghost" href="#session/${prev.id}">← Week ${prev.week}</a>` : '<span></span>'}
       ${next ? `<a class="btn ghost" href="#session/${next.id}">Week ${next.week} →</a>` : ''}
