@@ -375,7 +375,8 @@ function wbPrint() {
   const out = (f, key) => {
     const g = (...p) => wbGet(key, p);
     switch (f.t) {
-      case 'text': case 'date': case 'area': return g(f.id) ? `<h4>${esc(f.label)}</h4><p>${show(g(f.id))}</p>` : '';
+      case 'date': return g(f.id) ? `<h4>${esc(f.label)}</h4><p>${esc(new Date(g(f.id) + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}</p>` : '';
+      case 'text': case 'area': return g(f.id) ? `<h4>${esc(f.label)}</h4><p>${show(g(f.id))}</p>` : '';
       case 'pair': case 'group': return (f.t === 'group' && wbFilled(f.fields.map((x) => x.fields ? x.fields.map((y) => g(y.id)) : g(x.id))) ? `<h4 class="grp">${esc(f.label)}</h4>` : '') + f.fields.map((x) => out(x, key)).join('');
       case 'heading': return '';
       case 'list': return wbFilled(g(f.id)) ? `<h4>${esc(f.label)}</h4><ol>${Array.from({ length: f.n }, (_, i) => `<li>${show(g(f.id, i) || '')}</li>`).join('')}</ol>` : '';
