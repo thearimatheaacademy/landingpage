@@ -620,9 +620,9 @@ function home() {
     ${welcome}
     ${wbData && newFeatures ? (() => { const n = WB_PAGES.filter((p) => wbPageDone(p.key)).length; const wk = nx && nx.week <= 15 ? nx.week : null;
       return `<section class="panel pad wbhome"><div><div class="crumb">Your personal workbook</div><h2 style="margin:4px 0 6px">The Arimathea Blueprint</h2>
-        <p style="margin:0;color:var(--sub)">${n ? `You’ve started ${n} of ${WB_PAGES.length} pages.` : 'Start with your covenant, your starting point and your vision before Week 1.'} Your answers save as you type and are private to you.</p>
+        <p style="margin:0;color:var(--sub)">${(() => { const ess = WB_PAGES.filter((p) => p.essential), left = ess.filter((p) => !wbPageDone(p.key)).length; return left ? `Before Week 1, just ${left === ess.length ? 'three short pages' : left === 1 ? 'one more short page' : left + ' more short pages'}: your commitment, why you’re here and where you stand (about 15 minutes).` : `You’ve started ${n} of ${WB_PAGES.length} pages. The rest is done week by week.`; })()} Your answers save as you type and are private to you.</p>
         <div class="prog" style="max-width:420px"><i style="width:${(n / WB_PAGES.length) * 100}%"></i></div></div>
-        <div class="row">${wk ? `<a class="btn" href="#workbook/w${wk}.prepare">Week ${wk} workbook</a>` : ''}<a class="btn ghost" href="#workbook">Open workbook</a></div></section>`; })() : ''}
+        <div class="row">${(() => { const first = WB_PAGES.find((p) => p.essential && !wbPageDone(p.key)); return first ? `<a class="btn" href="#workbook/${first.key}">Start here</a>` : wk ? `<a class="btn" href="#workbook/w${wk}.prepare">Week ${wk} workbook</a>` : ''; })()}<a class="btn ghost" href="#workbook">Open workbook</a></div></section>`; })() : ''}
     <div class="stats">
       <div class="stat"><span>Sessions</span><b>${sessions.length}</b></div>
       <div class="stat"><span>Recordings available</span><b>${recorded.length}</b></div>
