@@ -81,7 +81,10 @@ h2{font:600 19px Oswald,sans-serif;color:var(--green);margin:30px 0 12px;letter-
 @media(max-width:600px){.item{grid-template-columns:48px 1fr;padding:12px 14px}.item .tag{grid-column:2;justify-self:start}}
 
 .video{position:relative;aspect-ratio:16/9;background:#111;margin-bottom:18px}
-.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video iframe,.video video{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* Vertical videos (YouTube Shorts, portrait phone recordings) play in a tall frame instead of a letterboxed wide one. */
+.video.tall{aspect-ratio:9/16;width:min(100%,380px);margin-left:auto;margin-right:auto}
+.welcome.tall{grid-template-columns:minmax(0,380px) minmax(0,1fr)}
 .novideo{aspect-ratio:16/9;background:var(--forest);color:var(--gold);display:grid;place-items:center;text-align:center;padding:24px;margin-bottom:18px}
 .novideo b{display:block;font:400 clamp(22px,3vw,34px) Anton,sans-serif;text-transform:uppercase;color:#fff}
 .res a{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid #F3ECD6;text-decoration:none}
@@ -102,7 +105,7 @@ h2{font:600 19px Oswald,sans-serif;color:var(--green);margin:30px 0 12px;letter-
 .welcome .video,.welcome .novideo{margin:0}
 .welcome h2{margin:4px 0 8px}
 .welcome p{margin:0;color:var(--sub)}
-@media(max-width:700px){.welcome{grid-template-columns:1fr;padding:14px}}
+@media(max-width:700px){.welcome,.welcome.tall{grid-template-columns:1fr;padding:14px}}
 .rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;padding:6px 22px}
 .rules>div{display:grid;grid-template-columns:30px 1fr;gap:2px 8px;align-content:start;padding:16px 0;border-top:1px solid #F3ECD6}
 .rules>div:nth-child(-n+2){border-top:0}
@@ -605,7 +608,7 @@ function home() {
       <div class="acts">${joinButton(nx, '')}<button type="button" class="btn ghost" data-ics>${icon('calendar', 18)} Add all sessions to calendar</button><a class="btn ghost" href="${esc(googleCal(nx))}" target="_blank" rel="noopener">Google Calendar</a></div>
       <p class="hint">The calendar file works with Apple Calendar, Outlook and most phones. Google Calendar adds the next session. Dates can change; we will email you if they do.</p></section>`
     : '<section class="hero"><div><div class="when">The programme is complete</div><p>All recordings remain available below.</p></div></section>';
-  const welcome = live.welcome_video_url ? `<section class="welcome"><div>${player(live.welcome_video_url, 'A welcome from Pastor Collins')}</div>
+  const welcome = live.welcome_video_url ? `<section class="welcome${tallVideo(live.welcome_video_url) ? ' tall' : ''}"><div>${player(live.welcome_video_url, 'A welcome from Pastor Collins')}</div>
       <div><div class="crumb">Start here</div><h2>A welcome from Pastor Collins</h2><p>Before your first session, watch this welcome from Pastor Collins Imadojemu.</p></div></section>` : '';
   const rules = [
     ['Join live on Fridays', `Sessions start at ${time} on Zoom. The Join on Zoom button is always at the top of this page.`],
@@ -658,10 +661,12 @@ function embed(url) {
   return null;
 }
 const directVideo = (url) => { try { return /\.(mp4|webm|m4v|mov)$/i.test(new URL(url).pathname); } catch { return false; } };
+// YouTube Shorts links are vertical; a direct video file is checked once it loads.
+const tallVideo = (url) => { try { return /\/shorts\//.test(new URL(url).pathname); } catch { return false; } };
 function player(url, title) {
-  const src = embed(url);
-  if (src) return `<div class="video"><iframe src="${esc(src)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(title)}"></iframe></div>`;
-  if (directVideo(url)) return `<div class="video"><video controls preload="metadata" playsinline src="${esc(safeUrl(url))}" title="${esc(title)}"></video></div>`;
+  const src = embed(url), tall = tallVideo(url) ? ' tall' : '';
+  if (src) return `<div class="video${tall}"><iframe src="${esc(src)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(title)}"></iframe></div>`;
+  if (directVideo(url)) return `<div class="video"><video controls preload="metadata" playsinline onloadedmetadata="if (this.videoHeight > this.videoWidth) { this.parentNode.classList.add('tall'); this.closest('.welcome')?.classList.add('tall'); }" src="${esc(safeUrl(url))}" title="${esc(title)}"></video></div>`;
   return `<div class="novideo"><div><b>Video ready</b><p>This video opens on its own page.</p><a class="btn gold" href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${icon('play', 16)} Watch</a></div></div>`;
 }
 
