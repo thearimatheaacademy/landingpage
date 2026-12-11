@@ -1,7 +1,7 @@
 // Bootcamp instalment emails: "due today", a reminder 3 days later, and a receipt after each later payment.
 // The payment button is the registrant's own {{payment_link}}, which opens /register/ at the next instalment.
 import { deliver, loadSettings, unwrap } from './email.js';
-import { FEE, gbp, longDate, nextPayment, instalmentDueDate, instalmentCount } from './plan.js';
+import { FEE, gbp, longDate, nextPayment, instalmentDueDate, instalmentCount, deferredStart } from './plan.js';
 
 const DAY = 24 * 3600 * 1000;
 const REMINDER_AFTER_DAYS = 3;
@@ -88,7 +88,8 @@ export async function runInstalmentReminders(env, db, now = Date.now()) {
 
 export function dueKind(r, done, now) {
   const next = nextPayment(r);
-  if (!next || next.instalment < 2) return null;
+  // Instalment 1 is normally paid at registration; only a deferred start has it fall due later.
+  if (!next || (next.instalment < 2 && !deferredStart(r))) return null;
   const due = instalmentDueDate(r, next.instalment).getTime();
   const key = (k) => `${r.id}:instalment_${next.instalment}_${k}`;
   // A gentler week for the "rest of your discounted fee" reminder.
