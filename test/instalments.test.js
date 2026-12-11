@@ -107,3 +107,23 @@ test('custom agreed schedule: £20 now, £30 on 31 Dec, £50 on 31 Jan, £50 on 
   // Without a schedule nothing changes.
   assert.deepEqual(nextPayment({ ...r, instalment_schedule: null }), { amount: 5000, instalment: 1, balance: 13000 });
 });
+
+test('deferred start: given a place now, first agreed payment falls due on its own date', () => {
+  const plan = [{ amount: 5000, due: '2027-01-08' }, { amount: 5000, due: '2027-02-08' }, { amount: 5000, due: '2027-03-08' }];
+  const r = reg({ amount_paid: 0, paid_at: '2026-12-11T16:00:00Z', instalment_schedule: plan });
+  assert.deepEqual(nextPayment(r), { amount: 5000, instalment: 1, balance: 15000 });
+  assert.equal(longDate(instalmentDueDate(r, 1)), '8 January 2027');
+  assert.equal(paymentSummary(r), 'your payment plan has been agreed (£50 on 8 January 2027, £50 on 8 February 2027 and £50 on 8 March 2027, with a payment link emailed on each date)');
+  const jan8 = Date.parse('2027-01-08T09:00:00Z');
+  assert.equal(dueKind(r, new Set(), jan8 - DAY), null);
+  assert.equal(dueKind(r, new Set(), jan8), 'due');
+  assert.equal(dueKind(r, new Set(['R1:instalment_1_due']), jan8 + 3 * DAY), 'reminder');
+  assert.match(instalmentEmail(r, 'due').html, /PAY INSTALMENT 1 OF 3 \(£50\)/);
+  // After the first £50, instalment 2 is due on 8 February.
+  const after = { ...r, amount_paid: 5000 };
+  assert.equal(longDate(instalmentDueDate(after, 2)), '8 February 2027');
+  assert.match(paymentSummary(after), /£50 on 8 February 2027 and £50 on 8 March 2027/);
+  // A normal custom schedule (first payment taken at registration) is unchanged.
+  const normal = { ...r, amount_paid: 5000, paid_at: '2026-12-08T10:00:00Z' };
+  assert.equal(dueKind(normal, new Set(), jan8), null);
+});
