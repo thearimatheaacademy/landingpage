@@ -1018,7 +1018,7 @@ function editStep(s) {
 }
 
 // ── Sessions (student portal) ──
-const FILE_KINDS = { workbook: 'Workbook', summary: 'Summary notes', pack: 'Resource pack', slides: 'Slides', other: 'Other file' };
+const FILE_KINDS = { guide: 'Learning guide', workbook: 'Workbook', summary: 'Summary notes', tool: 'Toolkit template', pack: 'Resource pack', slides: 'Slides', other: 'Other file' };
 let sessList = [];
 loaders.sessions = async () => {
   const { data, error } = await sb.from('sessions').select('*').order('starts_at');
@@ -1048,7 +1048,7 @@ function editSession(x) {
       <div class="row2" style="margin-top:10px"><div class="field" style="margin:0"><label for="xFK">Type</label><select id="xFK">${Object.entries(FILE_KINDS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div>
       <div class="field" style="margin:0"><label for="xFL">Name students see (optional)</label><input id="xFL" placeholder="e.g. Week 1 workbook"></div></div>
       <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><input id="xFF" type="file" aria-label="File to upload"><button type="button" class="btn ghost" id="xFU">Upload</button></div>
-      <div class="hint">PDF, Word, PowerPoint, images or zip, up to 50 MB each. Only signed-in students can open them. Press Save after uploading.</div></div>
+      <div class="hint">PDF, Word, PowerPoint, images or zip, up to 50 MB each. Only signed-in students can open them. Press Save after uploading. Toolkit templates also appear in the Kingdom Builder’s Toolkit on the students’ Resources page.</div></div>
     <div class="field"><label>Links</label><textarea id="xL" rows="3" class="code" placeholder="Slides | https://...">${esc(resText)}</textarea><div class="hint">One per line: <code>Label | https://link</code></div></div>
     <label class="check"><input type="checkbox" id="xP" ${x.published ? 'checked' : ''}> Visible to students</label>
     <div class="btns"><button class="btn" id="xGo">Save</button>${x.id ? '<button class="btn danger" id="xDel">Delete</button>' : ''}<button class="btn ghost" onclick="dlg.close()">Cancel</button></div>`;
