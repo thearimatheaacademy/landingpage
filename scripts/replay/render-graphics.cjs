@@ -31,7 +31,9 @@ const short = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { we
     await shot({ ...base, view: 'title' }, `week${n}-title.png`);
     if (s.speaker) await shot({ ...base, view: 'name' }, `week${n}-name.png`, { transparent: true });
     await shot({ ...base, view: 'end', next: next ? `Next: Session ${String(next.week).padStart(2, '0')} · ${short(next.date)} · ${time}` : '' }, `week${n}-end.png`);
-    const photo = s.photo && path.join(photos, `${s.photo}.png`);
+    // A photo in scripts/replay/photos/ (e.g. a better portrait for thumbnails) wins over the website one.
+    const own = s.photo && path.join(dir, 'photos', `${s.photo}.jpg`);
+    const photo = s.photo && (fs.existsSync(own) ? own : path.join(photos, `${s.photo}.png`));
     await shot({ ...base, view: 'thumb', photo: photo && fs.existsSync(photo) ? 'file://' + photo : '' }, `week${n}-thumbnail.jpg`, { size: { width: 1280, height: 720 } });
     console.log('week', n, s.speaker || '(speaker TBC)');
   }

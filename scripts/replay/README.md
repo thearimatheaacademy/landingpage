@@ -52,7 +52,8 @@ no name strip. When a speaker is confirmed, or anything else changes:
 2. Re-make the graphics: `node scripts/replay/render-graphics.cjs` (needs Playwright and an internet connection
    for the fonts). Or ask Claude to do it.
 
-Speaker photos come from `public/assets/img/speakers/`.
+Thumbnail photos come from `scripts/replay/photos/<name>.jpg` if there is one (e.g. `gospel.jpg`), otherwise from
+`public/assets/img/speakers/`.
 
 ## Using a video editor instead
 
