@@ -188,7 +188,7 @@ def portal_text():
     for i, (h, b) in enumerate(TAKEAWAYS, 1):
         plain = re.sub(r'<[^>]+>', '', b)
         lines += [f'{i}. {h}', plain, '']
-    lines += [f'“{QUOTE[0]}” ({QUOTE[1]})', '', 'THIS WEEK',
+    lines += [f'“{QUOTE[0]}” {QUOTE[1].replace(" (lightly edited)", ", lightly edited")}', '', 'THIS WEEK',
               'Weekend: complete Session 1 in your workbook (about 20–30 minutes).',
               'Monday 14 to Thursday 17 December: the Kingdom Positioning Challenge, 15–30 minutes a day (in your workbook).',
               'Friday 18 December: come ready to share one thing you discovered or did.', '',
