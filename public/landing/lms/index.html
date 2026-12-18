@@ -633,6 +633,9 @@ function home() {
     ${hero}
     ${installCard(true)}
     ${welcome}
+    ${live.whatsapp_link ? `<section class="panel pad wbhome"><div><div class="crumb">Stay in the loop</div><h2 style="margin:4px 0 6px">Join the WhatsApp group</h2>
+        <p style="margin:0;color:var(--sub)">Quick reminders before each Friday session, and a note when replays and new materials are ready. Optional: everything important still comes by email.</p></div>
+        <div class="row"><a class="btn" href="${esc(safeUrl(live.whatsapp_link))}" target="_blank" rel="noopener">Join on WhatsApp</a></div></section>` : ''}
     ${wbData && newFeatures ? (() => { const n = WB_PAGES.filter((p) => wbPageDone(p.key)).length; const wk = nx && nx.week <= 15 ? nx.week : null;
       return `<section class="panel pad wbhome"><div><div class="crumb">Your personal workbook</div><h2 style="margin:4px 0 6px">The Arimathea Blueprint</h2>
         <p style="margin:0;color:var(--sub)">${(() => { const ess = WB_PAGES.filter((p) => p.essential), left = ess.filter((p) => !wbPageDone(p.key)).length; return left ? `Before Week 1, just ${left === ess.length ? 'three short pages' : left === 1 ? 'one more short page' : left + ' more short pages'}: your commitment, why you’re here and where you stand (about 15 minutes).` : `You’ve started ${n} of ${WB_PAGES.length} pages. The rest is done week by week.`; })()} Your answers save as you type and are private to you.</p>
