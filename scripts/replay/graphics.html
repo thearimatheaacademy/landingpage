@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --deep:#1E3A1B; --cream:#FBF5E3; --ondark:#E8E2CC; --gold:#E9D08A; --bronze:#B8862E; --rule:#C9A24A; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: transparent; }
+  .card { width: 1920px; height: 1080px; background: var(--deep); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--cream); }
+  .card.thumb { width: 1280px; height: 720px; text-align: left; justify-content: flex-start; }
+  .frame { position: absolute; inset: 56px; border: 2px solid var(--rule); opacity: .75; }
+  .thumb .frame { inset: 32px; }
+  .corner { position: absolute; right: 0; bottom: 0; width: 0; height: 0; border-style: solid; border-width: 0 0 220px 220px; border-color: transparent transparent var(--bronze) transparent; }
+  .thumb .corner { border-width: 0 0 140px 140px; }
+  .crown { width: 84px; height: 84px; }
+  .eyebrow { font: 500 30px 'Oswald', sans-serif; letter-spacing: .3em; color: var(--gold); text-transform: uppercase; }
+  .bar { width: 140px; height: 3px; background: var(--rule); margin: 34px auto; }
+  .big { font: 400 150px/1 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .01em; }
+  .sub { font: 400 44px 'Oswald', sans-serif; letter-spacing: .22em; color: var(--ondark); text-transform: uppercase; margin-top: 18px; }
+  .session { font: 500 38px 'Oswald', sans-serif; letter-spacing: .3em; color: var(--gold); margin-top: 70px; }
+  .speaker { font: 500 54px 'Poppins', sans-serif; margin-top: 16px; }
+  .date { font: 400 28px 'Oswald', sans-serif; letter-spacing: .18em; color: var(--ondark); text-transform: uppercase; margin-top: 18px; }
+  .end .big { font-size: 120px; }
+  .tag { font: 500 40px 'Oswald', sans-serif; letter-spacing: .3em; color: var(--gold); margin-top: 30px; }
+  .note { font: 400 32px 'Poppins', sans-serif; color: var(--ondark); margin-top: 60px; }
+  .next { font: 500 28px 'Oswald', sans-serif; letter-spacing: .2em; color: var(--gold); text-transform: uppercase; margin-top: 22px; }
+  /* Lower third (transparent PNG over the recording) */
+  .overlay { width: 1920px; height: 1080px; position: relative; }
+  .lower { position: absolute; left: 96px; bottom: 120px; display: flex; background: rgba(30,58,27,.94); }
+  .lower::before { content: ''; width: 10px; background: var(--gold); }
+  .lower div { padding: 22px 44px 24px 30px; text-align: left; }
+  .lower b { display: block; font: 600 46px 'Poppins', sans-serif; color: var(--cream); }
+  .lower span { display: block; font: 500 24px 'Oswald', sans-serif; letter-spacing: .2em; color: var(--gold); text-transform: uppercase; margin-top: 4px; }
+  /* Corner badge shown throughout the recording */
+  .bug { position: absolute; top: 40px; right: 40px; display: flex; align-items: center; gap: 14px; background: rgba(30,58,27,.86); padding: 14px 22px; border-bottom: 3px solid var(--gold); }
+  .bug svg { width: 34px; height: 34px; }
+  .bug span { font: 500 20px 'Oswald', sans-serif; letter-spacing: .28em; color: var(--gold); line-height: 1.25; text-align: left; }
+  /* YouTube thumbnail */
+  .thumb .text { position: relative; z-index: 1; padding-left: 90px; width: 760px; }
+  .thumb .eyebrow { font-size: 22px; }
+  .thumb .bar { margin: 22px 0; width: 100px; }
+  .thumb .big { font-size: 92px; }
+  .thumb .session { font-size: 30px; margin-top: 30px; }
+  .thumb .speaker { font-size: 40px; margin-top: 8px; }
+  .thumb .date { font-size: 22px; margin-top: 10px; }
+  .thumb .photo { position: absolute; right: 70px; bottom: 0; height: 600px; width: 467px; object-fit: cover; object-position: top; border: 2px solid var(--rule); border-bottom: 0; }
+</style></head>
+<body><div id="root"></div>
+<script>
+const p = Object.fromEntries(new URLSearchParams(location.search));
+const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const crown = (fill) => `<svg class="crown" viewBox="0 0 64 64" aria-hidden="true"><path d="M13 42 L10 20 L22.5 30 L32 14 L41.5 30 L54 20 L51 42 Z" fill="${fill}"/><rect x="13" y="46" width="38" height="5" rx="1.5" fill="${fill}"/><circle cx="10" cy="19" r="3" fill="${fill}"/><circle cx="32" cy="13" r="3" fill="${fill}"/><circle cx="54" cy="19" r="3" fill="${fill}"/></svg>`;
+const n = String(p.week).padStart(2, '0');
+const views = {
+  title: () => `<div class="card"><div class="frame"></div><div class="corner"></div><div>
+      ${crown('#E9D08A')}<div class="eyebrow" style="margin-top:26px">The Arimathea Academy</div><div class="bar"></div>
+      <div class="big">Kingdom School</div><div class="sub">of Business &amp; Ministry</div>
+      <div class="session">SESSION ${n}</div>${p.speaker ? `<div class="speaker">${esc(p.speaker)}</div>` : ''}
+      <div class="date">${esc(p.date)}</div></div></div>`,
+  name: () => `<div class="overlay"><div class="lower"><div><b>${esc(p.speaker)}</b><span>${esc(p.role)}</span></div></div></div>`,
+  bug: () => `<div class="overlay"><div class="bug">${crown('#E9D08A')}<span>THE ARIMATHEA<br>ACADEMY</span></div></div>`,
+  end: () => `<div class="card end"><div class="frame"></div><div class="corner"></div><div>
+      ${crown('#E9D08A')}<div class="eyebrow" style="margin-top:26px">The Arimathea Academy</div><div class="bar"></div>
+      <div class="big">Thank you for watching</div><div class="tag">REFLECT. APPLY. BUILD.</div>
+      <div class="note">Continue this week in your Arimathea Blueprint, in the student portal.</div>
+      ${p.next ? `<div class="next">${esc(p.next)}</div>` : ''}</div></div>`,
+  thumb: () => `<div class="card thumb"><div class="frame"></div>${p.photo ? `<img class="photo" src="${esc(p.photo)}" alt="">` : ''}<div class="corner"></div><div class="text">
+      <div class="eyebrow">The Arimathea Academy</div><div class="bar"></div>
+      <div class="big">Kingdom School</div><div class="session">SESSION ${n}</div>
+      ${p.speaker ? `<div class="speaker">${esc(p.speaker)}</div>` : ''}<div class="date">${esc(p.date)}</div></div></div>`,
+};
+document.getElementById('root').innerHTML = views[p.view]();
+</script></body></html>
