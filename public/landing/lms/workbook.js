@@ -13,7 +13,7 @@ const list = (id, label, n) => ({ t: 'list', id, label, n });
 const grid = (id, label, cols, rows, hint) => ({ t: 'grid', id, label, cols, rows, hint }); // rows: array of labels, or a number (rows can be added)
 const pair = (...fields) => ({ t: 'pair', fields });
 
-function weekPages(w) {
+function generalWeekPages(w) {
   return [
     { key: `w${w}.prepare`, week: w, step: 'Page 1 of 3 · Prepare & learn', title: 'Prepare & learn', fields: [
       text('topic', 'Topic'),
@@ -41,6 +41,59 @@ function weekPages(w) {
     ] },
   ];
 }
+
+// Once a week's teaching is known, its own pages replace the general three. Keys stay w<week>.<page>.
+function week1Pages() {
+  const step = (n, label) => `Page ${n} of 4 · ${label}`;
+  const day = (n, date, label, hint) => ({ t: 'heading', label: `Day ${n} · ${date} · ${label}`, hint });
+  return [
+    { key: 'w1.reflect', week: 1, step: step(1, 'Reflect'), title: 'From purpose to positioning.',
+      intro: 'Work through the first three pages over the weekend, at your own pace. Your answers are private to you.', fields: [
+        area('challenged', 'What statement or idea from Dr Gospel’s session challenged my thinking the most, and why?'),
+        area('success', 'How has the session changed my understanding of success and prosperity?'),
+        { t: 'choice', id: 'building', label: 'Right now, what am I mainly building towards?',
+          options: [['survival', 'Survival'], ['success', 'Personal success'], ['impact', 'Impact'], ['influence', 'Influence']] },
+        area('building_why', 'Why do I say that?', '', 3),
+      ] },
+    { key: 'w1.position', week: 1, step: step(2, 'Position'), title: 'Understanding my position.', fields: [
+      area('opportunities', 'What opportunities in my career, business, ministry or community have I not yet explored?'),
+      area('problem', 'What problem in my sphere of influence would I like to help solve?'),
+      area('influence', 'What would becoming a person of greater influence in that space look like?'),
+    ] },
+    { key: 'w1.act', week: 1, step: step(3, 'Act'), title: 'Application and commitment.', fields: [
+      area('different', 'What is one thing I need to start doing differently?', '', 3),
+      area('need', 'What knowledge, relationship or resource would help me move forward?', '', 3),
+      area('action', 'What practical step will I take before Friday 18 December?', 'This goes into your execution tracker.', 3),
+      { t: 'heading', label: 'My bootcamp commitment', hint: 'One sentence to come back to throughout the 15 weeks.' },
+      area('commitment', 'My commitment', '', 2),
+      { t: 'check', id: 'commit', label: 'I will not leave this session with knowledge alone. I will take action.' },
+    ] },
+    { key: 'w1.challenge', week: 1, step: step(4, 'Challenge'), title: 'The Kingdom Positioning Challenge.',
+      intro: 'Monday 14 to Thursday 17 December. Keep praying throughout all four days, not just on Monday. On Friday, be ready to share one thing you discovered or did.', fields: [
+        day(1, 'Monday 14 December', 'Pray and identify your sphere', 'Spend intentional time praying about God’s purpose for your life. Then choose one industry, sector, community or sphere where you want to make a meaningful contribution.'),
+        area('d1', 'My sphere, and why it matters to me', '', 3),
+        { t: 'check', id: 'd1done', label: 'Day 1 done' },
+        day(2, 'Tuesday 15 December', 'Research and discover', 'Research your chosen sphere. The Industry Intelligence Template (Resources › Kingdom Builder’s Toolkit) shows you what to look for. Where you can, find established Christian leaders in that space to learn from.'),
+        list('d2opps', 'Three problems or opportunities in my sphere', 3),
+        list('d2people', 'Three people or organisations doing significant work there', 3),
+        { t: 'check', id: 'd2done', label: 'Day 2 done' },
+        day(3, 'Wednesday 16 December', 'Connect and build capacity', 'Identify the knowledge, skills, relationships and resources you need to develop. Find one relevant community, network, mentor, funding opportunity or support programme, and take one practical step towards it. The Strategic Relationship Map can help.'),
+        text('d3gap', 'One capacity gap I’ve identified'),
+        area('d3step', 'The connection or resource I found, and the step I took', '', 3),
+        { t: 'check', id: 'd3done', label: 'Day 3 done' },
+        day(4, 'Thursday 17 December', 'Position yourself and take action', 'Look back over the last three days. Write three measurable actions for the next 30 days, then complete the first small step today. The Strategic Positioning Canvas helps you see the bigger picture.'),
+        list('d4actions', 'My 30-day plan: three measurable actions', 3),
+        { t: 'check', id: 'd4first', label: 'I’ve completed the first small step.' },
+        { t: 'check', id: 'd4done', label: 'Day 4 done' },
+        area('share', 'What I’ll share on Friday (optional)', 'One discovery or step, in a sentence or two.', 2),
+      ] },
+  ];
+}
+const WEEK_PAGES = { 1: week1Pages };
+const WEEK_SUMMARY = { 1: 'Reflect, position, act · 4-day challenge' };
+function weekPages(w) { return WEEK_PAGES[w] ? WEEK_PAGES[w]() : generalWeekPages(w); }
+const wbFirstKey = (w) => weekPages(w)[0].key;
+const wbWeekSummary = (w) => WEEK_SUMMARY[w] || 'Prepare, reflect, act';
 
 const WB = [
   { id: 'start', num: '', title: 'Getting started', when: 'Covenant before Week 1 · letter in Week 1', pages: [
@@ -230,6 +283,8 @@ const wbPageDone = (key) => wbFilled(wbData?.[key]);
 const wbName = (path) => esc(path.join('.'));
 const wbVal = (key, path) => esc(wbGet(key, path) ?? '');
 const wbId = (key, path) => 'wb-' + (key + '-' + path.join('-')).replace(/[^a-z0-9-]/gi, '-');
+// The action a student commits to each week: the SMART "Specific", or Week 1's practical step.
+const wbWeekAction = (w) => wbGet(`w${w}.act`, ['smart', 's']) || wbGet(`w${w}.act`, ['action']);
 const wbWeekDate = (w) => { const s = sessions.find((x) => x.week === w); return s ? shortDate(s.starts_at) : ''; };
 
 function wbField(f, key) {
@@ -268,8 +323,8 @@ function wbField(f, key) {
     }
     case 'summary': return `<div class="wbsummary" data-wbsummary="${esc(key)}">${wbSummary(key)}</div>`;
     case 'tracker': return `<div class="wbtracker">${Array.from({ length: 15 }, (_, i) => {
-      const w = i + 1, action = wbGet(`w${w}.act`, ['smart', 's']);
-      return `<div class="wbtrow"><div class="wbtw">Week ${w}<small>${esc(wbWeekDate(w))}</small></div><div class="wbta">${action ? esc(action) : `<span class="wbh">No SMART action yet. <a href="#workbook/w${w}.act">Add it</a></span>`}</div>
+      const w = i + 1, action = wbWeekAction(w);
+      return `<div class="wbtrow"><div class="wbtw">Week ${w}<small>${esc(wbWeekDate(w))}</small></div><div class="wbta">${action ? esc(action) : `<span class="wbh">No action yet. <a href="#workbook/w${w}.act">Add it</a></span>`}</div>
         <div class="wbtst"><label><span class="sr">Week ${w} status</span><select ${P(f.id, w, 'status')}>${['', 'Not started', 'In progress', 'Done'].map((o) => `<option ${wbGet(key, [f.id, w, 'status']) === o ? 'selected' : ''} value="${o}">${o || 'Status'}</option>`).join('')}</select></label>
         <input aria-label="Week ${w} evidence" placeholder="Evidence" ${P(f.id, w, 'evidence')} value="${wbVal(key, [f.id, w, 'evidence'])}"></div></div>`;
     }).join('')}</div><div class="wbsummary" data-wbsummary="${esc(key)}">${wbSummary(key)}</div>`;
@@ -317,7 +372,7 @@ function wbPageView(p) {
 function wbOverview() {
   const total = WB_PAGES.length, doneN = WB_PAGES.filter((p) => wbPageDone(p.key)).length;
   const nx = typeof nextSession === 'function' ? nextSession() : null;
-  const thisWeek = nx && nx.week <= 15 ? `w${nx.week}.prepare` : null;
+  const thisWeek = nx && nx.week <= 15 ? wbFirstKey(nx.week) : null;
   const essentials = WB_PAGES.filter((p) => p.essential), essDone = essentials.filter((p) => wbPageDone(p.key)).length;
   const firstEmpty = essentials.find((p) => !wbPageDone(p.key));
   return `<div class="crumb">Your personal workbook</div><h1>The Arimathea Blueprint</h1>
@@ -327,7 +382,7 @@ function wbOverview() {
       ${firstEmpty ? `<a class="stat wbgo" href="#workbook/${firstEmpty.key}"><span>Before Week 1 · ${essDone + 1} of ${essentials.length}</span><b style="font-size:20px">${esc(firstEmpty.title)}</b></a>` : ''}
       ${thisWeek ? `<a class="stat wbgo" href="#workbook/${thisWeek}"><span>This Friday</span><b style="font-size:20px">Week ${nx.week} workbook</b></a>` : ''}
     </div>
-    <h2 style="margin-top:8px">Start here <span class="wbwhen">Before Week 1 · about 15 minutes</span></h2>
+    <h2 style="margin-top:8px">Start here <span class="wbwhen">Before Week 1</span></h2>
     <p class="wbh" style="margin:-6px 0 10px">Just these three pages before the first session. Everything else is done week by week, at your own pace.</p>
     <div class="list">${essentials.map((p) => wbItem(p)).join('')}</div>
     <div class="row" style="margin:6px 0 4px"><button type="button" class="btn ghost" data-wbprint>${icon('note', 16)} Print or save as PDF</button></div>
@@ -340,7 +395,7 @@ function wbWeeksList(s) {
   return s.pages.filter((p) => !p.week || p.step.startsWith('Page 1')).map((p) => {
     if (!p.week) return wbItem(p);
     const keys = weekPages(p.week).map((x) => x.key), n = keys.filter(wbPageDone).length;
-    return `<a class="item wbitem" href="#workbook/${p.key}"><div class="wk">WEEK<b>${p.week}</b></div><div><h3>Session ${p.week}</h3><div class="meta">${esc(wbWeekDate(p.week))} · Prepare, reflect, act</div></div><span class="tag ${n === 3 ? 'rec' : n ? 'soon' : 'wait'}">${n}/3 pages</span></a>`;
+    return `<a class="item wbitem" href="#workbook/${p.key}"><div class="wk">WEEK<b>${p.week}</b></div><div><h3>Session ${p.week}</h3><div class="meta">${esc(wbWeekDate(p.week))} · ${esc(wbWeekSummary(p.week))}</div></div><span class="tag ${n === 3 ? 'rec' : n ? 'soon' : 'wait'}">${n}/3 pages</span></a>`;
   }).join('');
 }
 
@@ -396,7 +451,7 @@ function wbPrint() {
       }
       case 'scale': return wbFilled(g(f.id)) ? `<table><tr><th>Area</th><th>Score</th></tr>${WB_AREAS.map((a, i) => `<tr><td>${esc(a)}</td><td>${g(f.id, i) ?? ''}</td></tr>`).join('')}</table>` : '';
       case 'summary': return `<p>${wbSummary(key)}</p>`;
-      case 'tracker': return `<table><tr><th>Week</th><th>SMART action</th><th>Status</th><th>Evidence</th></tr>${Array.from({ length: 15 }, (_, i) => `<tr><td>${i + 1}</td><td>${show(wbGet(`w${i + 1}.act`, ['smart', 's']) || '')}</td><td>${esc(g(f.id, i + 1, 'status') || '')}</td><td>${show(g(f.id, i + 1, 'evidence') || '')}</td></tr>`).join('')}</table><p>${wbSummary(key)}</p>`;
+      case 'tracker': return `<table><tr><th>Week</th><th>SMART action</th><th>Status</th><th>Evidence</th></tr>${Array.from({ length: 15 }, (_, i) => `<tr><td>${i + 1}</td><td>${show(wbWeekAction(i + 1) || '')}</td><td>${esc(g(f.id, i + 1, 'status') || '')}</td><td>${show(g(f.id, i + 1, 'evidence') || '')}</td></tr>`).join('')}</table><p>${wbSummary(key)}</p>`;
       case 'habits': return wbFilled(g(f.id)) ? `<table><tr><th>Habit</th>${Array.from({ length: 15 }, (_, w) => `<th>${w + 1}</th>`).join('')}</tr>${Array.from({ length: 8 }, (_, h) => (g(f.id, h, 'name') ? `<tr><td>${esc(g(f.id, h, 'name'))}</td>${Array.from({ length: 15 }, (_, w) => `<td>${g(f.id, h, 'w' + (w + 1)) ? '✓' : ''}</td>`).join('')}</tr>` : '')).join('')}</table>` : '';
       default: return '';
     }

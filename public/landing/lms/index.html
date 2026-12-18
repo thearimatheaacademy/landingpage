@@ -89,6 +89,9 @@ h2{font:600 19px Oswald,sans-serif;color:var(--green);margin:30px 0 12px;letter-
 .novideo b{display:block;font:400 clamp(22px,3vw,34px) Anton,sans-serif;text-transform:uppercase;color:#fff}
 .res a{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid #F3ECD6;text-decoration:none}
 .res a:first-child{border-top:0}
+.tkgroup{font-family:'Oswald',sans-serif;font-weight:500;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#8A6420;margin:18px 0 2px}
+.tkgroup:first-child{margin-top:0}
+.tkgroup+a{border-top:0}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 
 .hero .abroad{font-size:13px;margin-top:8px}
@@ -567,8 +570,17 @@ function downloadCalendar() {
 }
 
 // ── Session files (workbooks, summary notes, resource packs) and links ──
-const KINDS = { workbook: 'Workbook', summary: 'Summary notes', pack: 'Resource pack', slides: 'Slides', other: 'File' };
-const KIND_ICON = { workbook: 'book', summary: 'note', pack: 'pack', slides: 'slides', other: 'file' };
+const KINDS = { guide: 'Learning guide', workbook: 'Workbook', summary: 'Summary notes', tool: 'Toolkit', pack: 'Resource pack', slides: 'Slides', other: 'File' };
+const KIND_ICON = { guide: 'book', workbook: 'book', summary: 'note', tool: 'pack', pack: 'pack', slides: 'slides', other: 'file' };
+// The Kingdom Builder's Toolkit: templates (files of type "Toolkit") from any week, grouped on the Resources page.
+// A tool joins the first group whose keywords appear in its name; anything else goes under "More tools".
+const TOOLKIT_GROUPS = [
+  ['Purpose & Positioning', ['positioning canvas', 'opportunity']],
+  ['Research & Market Intelligence', ['intelligence', 'research']],
+  ['Relationships & Influence', ['relationship', 'influence']],
+  ['Capacity & Resources', ['capacity', 'funding', 'resource']],
+  ['Execution & Growth', ['execution', '30-60-90', 'action plan']],
+];
 const resList = (s) => (Array.isArray(s.resources) ? s.resources : []).filter((r) => r && (r.url || r.file));
 function resLink(r, s) {
   const where = s ? `<small>Week ${s.week} · ${esc(s.title)}</small>` : '';
@@ -621,11 +633,14 @@ function home() {
     ${hero}
     ${installCard(true)}
     ${welcome}
+    ${live.whatsapp_link ? `<section class="panel pad wbhome"><div><div class="crumb">Stay in the loop</div><h2 style="margin:4px 0 6px">Join the WhatsApp group</h2>
+        <p style="margin:0;color:var(--sub)">Quick reminders before each Friday session, and a note when replays and new materials are ready. Optional: everything important still comes by email.</p></div>
+        <div class="row"><a class="btn" href="${esc(safeUrl(live.whatsapp_link))}" target="_blank" rel="noopener">Join on WhatsApp</a></div></section>` : ''}
     ${wbData && newFeatures ? (() => { const n = WB_PAGES.filter((p) => wbPageDone(p.key)).length; const wk = nx && nx.week <= 15 ? nx.week : null;
       return `<section class="panel pad wbhome"><div><div class="crumb">Your personal workbook</div><h2 style="margin:4px 0 6px">The Arimathea Blueprint</h2>
         <p style="margin:0;color:var(--sub)">${(() => { const ess = WB_PAGES.filter((p) => p.essential), left = ess.filter((p) => !wbPageDone(p.key)).length; return left ? `Before Week 1, just ${left === ess.length ? 'three short pages' : left === 1 ? 'one more short page' : left + ' more short pages'}: your commitment, why you’re here and where you stand (about 15 minutes).` : `You’ve started ${n} of ${WB_PAGES.length} pages. The rest is done week by week.`; })()} Your answers save as you type and are private to you.</p>
         <div class="prog" style="max-width:420px"><i style="width:${(n / WB_PAGES.length) * 100}%"></i></div></div>
-        <div class="row">${(() => { const first = WB_PAGES.find((p) => p.essential && !wbPageDone(p.key)); return first ? `<a class="btn" href="#workbook/${first.key}">Start here</a>` : wk ? `<a class="btn" href="#workbook/w${wk}.prepare">Week ${wk} workbook</a>` : ''; })()}<a class="btn ghost" href="#workbook">Open workbook</a></div></section>`; })() : ''}
+        <div class="row">${(() => { const first = WB_PAGES.find((p) => p.essential && !wbPageDone(p.key)); return first ? `<a class="btn" href="#workbook/${first.key}">Start here</a>` : wk ? `<a class="btn" href="#workbook/${wbFirstKey(wk)}">Week ${wk} workbook</a>` : ''; })()}<a class="btn ghost" href="#workbook">Open workbook</a></div></section>`; })() : ''}
     <div class="stats">
       <div class="stat"><span>Sessions</span><b>${sessions.length}</b></div>
       <div class="stat"><span>Recordings available</span><b>${recorded.length}</b></div>
@@ -687,7 +702,7 @@ function sessionPage(id) {
       ${s.recording_url ? `<button class="btn ${done.has(s.id) ? 'ghost' : ''}" id="markDone">${icon('check', 16)} ${done.has(s.id) ? 'Watched' : 'Mark as watched'}</button>` : ''}
     </div>
     ${s.description ? `<div class="panel pad" style="white-space:pre-line">${esc(s.description)}</div>` : ''}
-    ${s.week <= 15 && newFeatures ? `<div class="row" style="margin:14px 0 0"><a class="btn ghost" href="#workbook/w${s.week}.prepare">${icon('workbook', 16)} Open Week ${s.week} in my workbook</a></div>` : ''}
+    ${s.week <= 15 && newFeatures ? `<div class="row" style="margin:14px 0 0"><a class="btn ghost" href="#workbook/${wbFirstKey(s.week)}">${icon('workbook', 16)} Open Week ${s.week} in my workbook</a></div>` : ''}
     ${res.length ? `<h2>Files and resources</h2><div class="panel pad res">${res.map((r) => resLink(r)).join('')}</div>` : ''}
     <div class="row" style="justify-content:space-between;margin-top:28px">
       ${prev ? `<a class="btn ghost" href="#session/${prev.id}">← Week ${prev.week}</a>` : '<span></span>'}
@@ -695,10 +710,26 @@ function sessionPage(id) {
     </div>`;
 }
 
+function toolkit() {
+  const tools = sessions.flatMap((s) => resList(s).filter((r) => r.kind === 'tool').map((r) => ({ r, s })));
+  if (!tools.length) return '';
+  const groups = TOOLKIT_GROUPS.map(([name]) => [name, []]).concat([['More tools', []]]);
+  tools.forEach((t) => {
+    const name = (t.r.label || '').toLowerCase();
+    const i = TOOLKIT_GROUPS.findIndex(([, words]) => words.some((w) => name.includes(w)));
+    groups[i < 0 ? groups.length - 1 : i][1].push(t);
+  });
+  return `<h2>The Kingdom Builder’s Toolkit</h2>
+    <p class="wbh" style="margin:-6px 0 10px">Working templates to use in real life, whenever you need them. New tools are added as the programme goes on.</p>
+    <div class="panel pad res">${groups.filter(([, list]) => list.length).map(([name, list]) =>
+      `<div class="tkgroup">${esc(name)}</div>${list.map(({ r, s }) => resLink(r, s)).join('')}`).join('')}</div>`;
+}
+
 function resourcesPage() {
   const withFiles = sessions.slice().reverse().filter((s) => resList(s).length);
   return `<div class="crumb">Yours to keep</div><h1>Resources</h1>
-    <p class="lead">Every workbook, summary note and resource pack from the programme, newest first, so you can come back to them at any time.</p>
+    <p class="lead">Every learning guide, workbook and resource from the programme, newest first, so you can come back to them at any time.</p>
+    ${toolkit()}
     ${withFiles.length ? withFiles.map((s) => `<h2>Week ${s.week} · ${esc(s.title)}</h2><div class="panel pad res">${resList(s).map((r) => resLink(r)).join('')}</div>`).join('')
       : '<div class="panel pad"><p style="margin:0">Nothing here yet. After each session, its workbook, summary notes and resource pack will appear here.</p></div>'}`;
 }

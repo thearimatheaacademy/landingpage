@@ -1018,7 +1018,7 @@ function editStep(s) {
 }
 
 // ── Sessions (student portal) ──
-const FILE_KINDS = { workbook: 'Workbook', summary: 'Summary notes', pack: 'Resource pack', slides: 'Slides', other: 'Other file' };
+const FILE_KINDS = { guide: 'Learning guide', workbook: 'Workbook', summary: 'Summary notes', tool: 'Toolkit template', pack: 'Resource pack', slides: 'Slides', other: 'Other file' };
 let sessList = [];
 loaders.sessions = async () => {
   const { data, error } = await sb.from('sessions').select('*').order('starts_at');
@@ -1048,7 +1048,7 @@ function editSession(x) {
       <div class="row2" style="margin-top:10px"><div class="field" style="margin:0"><label for="xFK">Type</label><select id="xFK">${Object.entries(FILE_KINDS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div>
       <div class="field" style="margin:0"><label for="xFL">Name students see (optional)</label><input id="xFL" placeholder="e.g. Week 1 workbook"></div></div>
       <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><input id="xFF" type="file" aria-label="File to upload"><button type="button" class="btn ghost" id="xFU">Upload</button></div>
-      <div class="hint">PDF, Word, PowerPoint, images or zip, up to 50 MB each. Only signed-in students can open them. Press Save after uploading.</div></div>
+      <div class="hint">PDF, Word, PowerPoint, images or zip, up to 50 MB each. Only signed-in students can open them. Press Save after uploading. Toolkit templates also appear in the Kingdom Builder’s Toolkit on the students’ Resources page.</div></div>
     <div class="field"><label>Links</label><textarea id="xL" rows="3" class="code" placeholder="Slides | https://...">${esc(resText)}</textarea><div class="hint">One per line: <code>Label | https://link</code></div></div>
     <label class="check"><input type="checkbox" id="xP" ${x.published ? 'checked' : ''}> Visible to students</label>
     <div class="btns"><button class="btn" id="xGo">Save</button>${x.id ? '<button class="btn danger" id="xDel">Delete</button>' : ''}<button class="btn ghost" onclick="dlg.close()">Cancel</button></div>`;
@@ -1096,7 +1096,7 @@ function editSession(x) {
 }
 
 // ── Settings ──
-const SETTING_LABELS = { portal_new_features: ['Workbook and phone app', 'Who sees the Arimathea Blueprint workbook and the “Add the portal to your phone” card in the student portal. Keep on “Admins only” until Pastor Collins approves, then choose “Everyone” and save.'], welcome_video_url: ['Welcome video link', 'Shown at the top of the student portal home page. An unlisted YouTube link, a Vimeo link or a direct .mp4 link; it plays inside the portal. Leave empty to hide it.'], zoom_link: ['Zoom meeting link', 'Sent in the confirmation email'], zoom_passcode: ['Zoom passcode', 'Optional'], start_date: ['Start date', 'Shown in emails'], session_time: ['Session time', 'Shown in emails'] };
+const SETTING_LABELS = { portal_new_features: ['Workbook and phone app', 'Who sees the Arimathea Blueprint workbook and the “Add the portal to your phone” card in the student portal. Keep on “Admins only” until Pastor Collins approves, then choose “Everyone” and save.'], whatsapp_link: ['WhatsApp group link', 'The group invite link (https://chat.whatsapp.com/…). Shows a “Join the WhatsApp group” card on the student portal home page. Leave empty to hide it.'], welcome_video_url: ['Welcome video link', 'Shown at the top of the student portal home page. An unlisted YouTube link, a Vimeo link or a direct .mp4 link; it plays inside the portal. Leave empty to hide it.'], zoom_link: ['Zoom meeting link', 'Sent in the confirmation email'], zoom_passcode: ['Zoom passcode', 'Optional'], start_date: ['Start date', 'Shown in emails'], session_time: ['Session time', 'Shown in emails'] };
 loaders.settings = async () => {
   const { data } = await sb.from('settings').select('*').order('key');
   const CHOICES = { portal_new_features: [['admins', 'Admins only (preview)'], ['everyone', 'Everyone (all students)']] };
