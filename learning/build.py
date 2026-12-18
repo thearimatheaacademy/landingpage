@@ -53,8 +53,8 @@ def guide():
     s = SESSION
     cycle = ''.join(f'<div><span>{w}</span><b>{t}</b><p>{d}</p></div>' for w, t, d in [
         ('Friday 11 Dec', 'Learn', 'The live session. Rewatch the replay any time.'),
-        ('Weekend', 'Reflect', 'Read the takeaways (10 mins) and complete the workbook (20–30 mins).'),
-        ('Mon 14 – Thu 17', 'Apply', 'The 4-day challenge: 15–30 minutes a day, using the tools.'),
+        ('Weekend', 'Reflect', 'Read the takeaways and complete the workbook.'),
+        ('Mon 14 – Thu 17', 'Apply', 'The 4-day challenge, using the tools.'),
         ('Friday 18 Dec', 'Share & build', 'Share one discovery, then build on it in Session 2.'),
     ])
     takeaways = ''.join(f'<div class="tk"><div class="n">{i}</div><div><h3>{e(h)}</h3><p>{b}</p></div></div>'
@@ -81,7 +81,7 @@ def guide():
             extra = ('<div class="choices"><span>Survival</span><span>Personal success</span><span>Impact</span>'
                      '<span>Influence</span></div>') if kind == 'choices' else ''
             wb += f'<div class="q"><label>{e(q)}</label>{extra}<div class="lines {"s" if kind else ""}"></div></div>'
-    page_wb = ('<div class="page"><div class="eyebrow">Part 2 · Reflect · about 20–30 minutes</div><div class="bar"></div>'
+    page_wb = ('<div class="page"><div class="eyebrow">Part 2 · Reflect</div><div class="bar"></div>'
                + two_tone('Practical', 'student workbook')
                + '<p>These questions build on the pre-assessment you have already done, so they focus only on this session. '
                  'Write honestly: no one marks this.</p>' + wb + '</div>')
@@ -92,7 +92,7 @@ def guide():
                  f'{f" &nbsp;·&nbsp; <b>Tool</b>{e(tool)}" if tool else ""}</div></div></div>')
     page_ch = ('<div class="page"><div class="eyebrow">Part 3 · Apply · 14–17 December 2026</div><div class="bar"></div>'
                + two_tone('The Kingdom', 'Positioning Challenge')
-               + '<p class="lead">Four days, 15–30 minutes a day. Keep praying throughout, not just on Monday.</p>' + days
+               + '<p class="lead">Four days, at your own pace. Keep praying throughout, not just on Monday.</p>' + days
                + '<div class="box cream"><h3>Friday: share and build</h3><p style="margin:0">At the start of Session 2 on '
                  'Friday 18 December, a few students will share what they discovered or did. Come ready to share one thing, in a '
                  'sentence or two. There are no wrong answers: this is about progress, not performance.</p></div>'
@@ -189,8 +189,8 @@ def portal_text():
         plain = re.sub(r'<[^>]+>', '', b)
         lines += [f'{i}. {h}', plain, '']
     lines += [f'“{QUOTE[0]}” {QUOTE[1].replace(" (lightly edited)", ", lightly edited")}', '', 'THIS WEEK',
-              'Weekend: complete Session 1 in your workbook (about 20–30 minutes).',
-              'Monday 14 to Thursday 17 December: the Kingdom Positioning Challenge, 15–30 minutes a day (in your workbook).',
+              'Weekend: complete Session 1 in your workbook.',
+              'Monday 14 to Thursday 17 December: the Kingdom Positioning Challenge (in your workbook).',
               'Friday 18 December: come ready to share one thing you discovered or did.', '',
               'The Learning & Application Guide, the Kingdom Positioning Framework and this week’s tools are below, and in Resources.']
     return '\n'.join(lines)

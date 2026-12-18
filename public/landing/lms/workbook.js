@@ -48,7 +48,7 @@ function week1Pages() {
   const day = (n, date, label, hint) => ({ t: 'heading', label: `Day ${n} · ${date} · ${label}`, hint });
   return [
     { key: 'w1.reflect', week: 1, step: step(1, 'Reflect'), title: 'From purpose to positioning.',
-      intro: 'The first three pages take about 20–30 minutes in total, ideally over the weekend. Your answers are private to you.', fields: [
+      intro: 'Work through the first three pages over the weekend, at your own pace. Your answers are private to you.', fields: [
         area('challenged', 'What statement or idea from Dr Gospel’s session challenged my thinking the most, and why?'),
         area('success', 'How has the session changed my understanding of success and prosperity?'),
         { t: 'choice', id: 'building', label: 'Right now, what am I mainly building towards?',
@@ -69,7 +69,7 @@ function week1Pages() {
       { t: 'check', id: 'commit', label: 'I will not leave this session with knowledge alone. I will take action.' },
     ] },
     { key: 'w1.challenge', week: 1, step: step(4, 'Challenge'), title: 'The Kingdom Positioning Challenge.',
-      intro: 'Monday 14 to Thursday 17 December · 15–30 minutes a day. Keep praying throughout all four days, not just on Monday. On Friday, be ready to share one thing you discovered or did.', fields: [
+      intro: 'Monday 14 to Thursday 17 December. Keep praying throughout all four days, not just on Monday. On Friday, be ready to share one thing you discovered or did.', fields: [
         day(1, 'Monday 14 December', 'Pray and identify your sphere', 'Spend intentional time praying about God’s purpose for your life. Then choose one industry, sector, community or sphere where you want to make a meaningful contribution.'),
         area('d1', 'My sphere, and why it matters to me', '', 3),
         { t: 'check', id: 'd1done', label: 'Day 1 done' },
@@ -382,7 +382,7 @@ function wbOverview() {
       ${firstEmpty ? `<a class="stat wbgo" href="#workbook/${firstEmpty.key}"><span>Before Week 1 · ${essDone + 1} of ${essentials.length}</span><b style="font-size:20px">${esc(firstEmpty.title)}</b></a>` : ''}
       ${thisWeek ? `<a class="stat wbgo" href="#workbook/${thisWeek}"><span>This Friday</span><b style="font-size:20px">Week ${nx.week} workbook</b></a>` : ''}
     </div>
-    <h2 style="margin-top:8px">Start here <span class="wbwhen">Before Week 1 · about 15 minutes</span></h2>
+    <h2 style="margin-top:8px">Start here <span class="wbwhen">Before Week 1</span></h2>
     <p class="wbh" style="margin:-6px 0 10px">Just these three pages before the first session. Everything else is done week by week, at your own pace.</p>
     <div class="list">${essentials.map((p) => wbItem(p)).join('')}</div>
     <div class="row" style="margin:6px 0 4px"><button type="button" class="btn ghost" data-wbprint>${icon('note', 16)} Print or save as PDF</button></div>

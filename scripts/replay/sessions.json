@@ -1,0 +1,21 @@
+{
+  "programme": "Kingdom School of Business & Ministry",
+  "time": "7pm UK time",
+  "sessions": [
+    { "week": 1,  "date": "2026-12-11", "speaker": "Dr Gospel Obele",          "role": "Guest Faculty", "photo": "gospel" },
+    { "week": 2,  "date": "2026-12-18", "speaker": "Henry Obot",               "role": "Guest Faculty", "photo": "henry" },
+    { "week": 3,  "date": "2027-01-08", "speaker": "Dr Oluwatobi Kolawole",    "role": "Guest Faculty", "photo": "oluwatobi" },
+    { "week": 4,  "date": "2027-01-15", "speaker": "Aniekeme Ekwo",            "role": "Guest Faculty", "photo": "aniekeme" },
+    { "week": 5,  "date": "2027-01-22", "speaker": "Pastor Kingsley Okonkwo",  "role": "Guest Faculty", "photo": "kingsley" },
+    { "week": 6,  "date": "2027-01-29", "speaker": "Pastor Collins Imadojemu", "role": "Visioneer, The Arimathea Academy", "photo": "collins" },
+    { "week": 7,  "date": "2027-02-05", "speaker": "Apostle Femi Lazarus",     "role": "Guest Faculty", "photo": "femi" },
+    { "week": 8,  "date": "2027-02-12", "speaker": "Dr Gospel Obele",          "role": "Guest Faculty", "photo": "gospel" },
+    { "week": 9,  "date": "2027-02-19", "speaker": "Raphael Anene",            "role": "Guest Faculty", "photo": "raphael" },
+    { "week": 10, "date": "2027-02-26", "speaker": "Henry Obot",               "role": "Guest Faculty", "photo": "henry" },
+    { "week": 11, "date": "2027-03-05", "speaker": "Pastor Kingsley Okonkwo",  "role": "Guest Faculty", "photo": "kingsley" },
+    { "week": 12, "date": "2027-03-12", "speaker": null, "role": null, "photo": null },
+    { "week": 13, "date": "2027-03-19", "speaker": null, "role": null, "photo": null },
+    { "week": 14, "date": "2027-04-02", "speaker": "Apostle Femi Lazarus",     "role": "Guest Faculty", "photo": "femi" },
+    { "week": 15, "date": "2027-04-09", "speaker": "Pastor Collins Imadojemu", "role": "Visioneer, The Arimathea Academy", "photo": "collins" }
+  ]
+}
