@@ -67,6 +67,72 @@ TOOLS = {
             'Follow up. Most relationships are built in the second and third conversation, not the first.',
         ],
     },
+    'opportunity-radar': {
+        'name': 'Opportunity Radar',
+        'group': 'Opportunity & Validation',
+        'intro': 'Train your eyes to spot opportunities in everyday life. Mr Henry Obot named seven places to look: use this '
+                 'for a week, and note what you notice in your sphere, your workplace and your community.',
+        'columns': ['Where to look', 'Question to ask', 'What I noticed, and where'],
+        'rows': [
+            ('Complaints', 'What do people (or I) keep complaining about?'),
+            ('Inconvenience', 'What takes people too much time or effort? What makes them sigh?'),
+            ('Shortages', 'What products, services or skills are hard to find right now?'),
+            ('High prices', 'What do people buy but find too expensive? Could it be delivered more efficiently?'),
+            ('Policy changes', 'What new needs are coming from new rules, regulations or government spending?'),
+            ('Technology', 'Which processes are slow or old-fashioned? What could technology or AI make easier?'),
+            ('Demographic change', 'When people move, change jobs or change life stage, what do they suddenly need?'),
+        ],
+        'tips': [
+            'Start where money already flows: ask where government, businesses and households are already spending.',
+            'Write down the exact words people use when they complain. They tell you what to solve, and how to describe it.',
+            'You don’t need a business idea to use this. It works just as well for a workplace, ministry or community.',
+        ],
+    },
+    'customer-discovery-interview-guide': {
+        'name': 'Customer Discovery Interview Guide',
+        'group': 'Opportunity & Validation',
+        'intro': 'Find out whether a problem is real before you spend money on a solution. Ask about what people actually do '
+                 'and pay for today, not about what they might buy one day.',
+        'columns': ['Question', 'Why ask it', 'Notes'],
+        'rows': [
+            ('What is your biggest challenge with [this area]?', 'Lets them describe the problem in their own words.'),
+            ('Tell me about the last time it happened.', 'A real example is more reliable than an opinion.'),
+            ('How often does it happen?', 'Shows how urgent and how frequent the need is.'),
+            ('How do you deal with it at the moment?', 'Shows the existing solutions you would compete with.'),
+            ('What frustrates you about that?', 'Points to where a better solution could stand out.'),
+            ('What does it cost you now, in time or money?', 'Shows whether solving it is worth paying for.'),
+            ('Have you ever paid for something to solve it?', 'Past payment is the strongest sign of willingness to pay.'),
+            ('Who else should I talk to about this?', 'Leads you to more customers, and to your “who”.'),
+        ],
+        'tracker': ['Who I spoke to (first name or role)', 'The problem in their words', 'How they solve it now, and what they pay', 'Their reaction to my idea', 'Date'],
+        'tracker_title': 'Conversation log',
+        'tracker_rows': 4,
+        'row_height': 30,
+        'tips': [
+            'Listen more than you talk: you are there to learn, not to sell. Don’t ask “Would you buy this?”; people say yes to be kind.',
+            'Ask before you take notes, never record anyone without their permission, and keep what they tell you private.',
+            'Speak to at least three possible customers and one person who works in the industry.',
+        ],
+    },
+    'business-idea-viability-scorecard': {
+        'name': 'Business Idea Viability Scorecard',
+        'group': 'Opportunity & Validation',
+        'intro': 'Score your idea against Mr Henry Obot’s five tests, using evidence rather than hope. 0 = untested, '
+                 '1 = a little evidence, 2 = some evidence, 3 = strong evidence.',
+        'columns': ['Test', 'Question to answer', 'My evidence, and my score (0–3)'],
+        'rows': [
+            ('A genuine problem', 'Is this something people need solved now? What have I seen or heard that shows it?'),
+            ('Reachable customers', 'Do I know exactly who has this problem, and can I reach them?'),
+            ('Willingness to pay', 'Is anyone already paying to solve it, or ready to pay me?'),
+            ('A solution that works', 'Can I realistically deliver something that solves it, with the right “who”?'),
+            ('Sustainable', 'Could this keep going and grow over time, not just once?'),
+            ('My decision', 'Proceed, refine the idea, or explore a different opportunity? What is my next step?'),
+        ],
+        'tips': [
+            'A low score is not failure: it shows you exactly what to investigate next.',
+            'Score again after more conversations. Evidence changes, and so should your score.',
+            'This is a learning tool, not a guarantee. Take professional advice before committing significant money.',
+        ],
+    },
 }
 
-WEEK1_TOOLS = ['strategic-positioning-canvas', 'industry-intelligence-template', 'strategic-relationship-map']

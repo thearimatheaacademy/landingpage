@@ -3,6 +3,7 @@
 # build.py turns this into the printable guide, the framework page, the toolkit templates and the portal text.
 
 SESSION = {
+    'week': 1,
     'number': '01',
     'title': 'Kingdom Purpose, Positioning, Impact and Influence',
     'faculty': 'Dr Gospel Obele',
@@ -119,3 +120,51 @@ CHALLENGE = [
      'small step today.',
      'Your personal 30-day action plan, with the first step done.', 'Strategic Positioning Canvas'),
 ]
+
+# ── Layout for build.py (the shared guide layout is in build.py; these are this week's words) ──
+CYCLE = [
+    ('Friday 11 Dec', 'Learn', 'The live session. Rewatch the replay any time.'),
+    ('Weekend', 'Reflect', 'Read the takeaways and complete the workbook.'),
+    ('Mon 14 – Thu 17', 'Apply', 'The 4-day challenge, using the tools.'),
+    ('Friday 18 Dec', 'Share & build', 'Share one discovery, then build on it in Session 2.'),
+]
+
+EXTRA_BOX = ('Where to start, from the Q&amp;A', START_HERE)
+
+FRAMEWORKS = [{
+    'eyebrow': 'An Arimathea Academy framework', 'a': 'The Kingdom', 'b': 'Positioning Framework',
+    'lead': 'From divine purpose to meaningful Kingdom contribution. Six elements you will keep coming back to throughout Kingdom School.',
+    'items': FRAMEWORK,
+    'arrow': 'Purpose → Positioning → Capacity → Impact → Influence → Kingdom contribution',
+    'note': ('<div class="box cream"><h3>How the programme builds it</h3><p>Each faculty session strengthens one or more '
+             'elements. A session on funding builds <b>capacity</b>; business strategy builds <b>positioning</b> and '
+             '<b>impact</b>; leadership builds <b>influence</b>. By Week 15 you will see how all six work together in your '
+             'own life, work and calling.</p><p style="margin:0">Week 1 laid the foundation: <b>purpose</b>, <b>positioning</b>, '
+             'and the difference between <b>impact</b> and <b>influence</b>.</p></div>'),
+    'page_eyebrow': 'The Arimathea Academy · Kingdom School', 'page_title': 'The Kingdom Positioning Framework',
+    'page_sub': 'From divine purpose to meaningful Kingdom contribution',
+}]
+FRAMEWORK_FILE = ('Kingdom-Positioning-Framework', 'The Kingdom Positioning Framework')
+
+WORKBOOK_PAGE = {
+    'eyebrow': 'Part 2 · Reflect', 'a': 'Practical', 'b': 'student workbook',
+    'intro': 'These questions build on the pre-assessment you have already done, so they focus only on this session. Write honestly: no one marks this.',
+}
+
+CHALLENGE_PAGE = {
+    'eyebrow': 'Part 3 · Apply · 14–17 December 2026', 'a': 'The Kingdom', 'b': 'Positioning Challenge',
+    'lead': 'Four days, at your own pace. Keep praying throughout, not just on Monday.',
+    'after': ('<div class="box cream"><h3>Friday: share and build</h3><p style="margin:0">At the start of Session 2 on '
+              'Friday 18 December, a few students will share what they discovered or did. Come ready to share one thing, in a '
+              'sentence or two. There are no wrong answers: this is about progress, not performance.</p></div>'),
+}
+
+WEEK_TOOLS = ['strategic-positioning-canvas', 'industry-intelligence-template', 'strategic-relationship-map']
+
+PORTAL_HEADING = 'THIS WEEK'
+PORTAL_WEEK = [
+    'Weekend: complete Session 1 in your workbook.',
+    'Monday 14 to Thursday 17 December: the Kingdom Positioning Challenge (in your workbook).',
+    'Friday 18 December: come ready to share one thing you discovered or did.',
+]
+PORTAL_FILES = 'The Learning & Application Guide, the Kingdom Positioning Framework and this week’s tools are below, and in Resources.'
