@@ -89,8 +89,63 @@ function week1Pages() {
       ] },
   ];
 }
-const WEEK_PAGES = { 1: week1Pages };
-const WEEK_SUMMARY = { 1: 'Reflect, position, act · 4-day challenge' };
+// Week 2 (Mr Henry Obot): reflect, then the holiday challenge "From Idea to Opportunity", one page per stage.
+// Keep in step with learning/week02/content.py. The Decide page is w2.act, so its first step reaches the execution tracker.
+function week2Pages() {
+  const step = (n, label) => `Page ${n} of 5 · ${label}`;
+  const stage = (n, dates, label, hint) => ({ t: 'heading', label: `Stage ${n} · ${dates} · ${label}`, hint });
+  return [
+    { key: 'w2.reflect', week: 2, step: step(1, 'Reflect'), title: 'Before you begin.',
+      intro: 'Settle what you heard, then choose the one idea or problem you’ll work on over the holiday. Not starting a business? Every step works just as well for a workplace improvement, a ministry project, a community initiative or a career move.', fields: [
+        area('challenged', 'What statement or idea from Mr Henry Obot’s session challenged my thinking the most, and why?'),
+        area('money', 'In the sphere I chose in Week 1, where might money already be flowing that I hadn’t noticed?'),
+        area('attached', 'Am I more attached to an idea I love, or to a problem I have seen people struggle with? Why?', '', 3),
+        text('idea', 'The one idea, business or problem I’ll work on over the holiday'),
+      ] },
+    { key: 'w2.discover', week: 2, step: step(2, 'Discover'), title: 'Discover the opportunity.',
+      intro: 'Holiday challenge, 19 December to 7 January, at your own pace. Fill these pages in as you go, from what you actually find. Nothing is required over Christmas, 24 to 28 December.', fields: [
+        stage(1, '19–23 December', 'Discover', 'The Opportunity Radar (Resources › Kingdom Builder’s Toolkit) shows seven places to look.'),
+        area('problem', 'What problem have I identified, and who experiences it?', 'Be specific: exactly who, and in what situation.', 3),
+        area('now', 'How are they dealing with it at the moment?', '', 3),
+        list('existing', 'Two existing solutions or competitors', 2),
+        area('evidence', 'What evidence tells me this is a genuine problem?', '', 3),
+        { t: 'check', id: 'done', label: 'Stage 1 done' },
+      ] },
+    { key: 'w2.investigate', week: 2, step: step(3, 'Investigate'), title: 'Investigate: talk to real people.',
+      intro: 'Speak to at least three potential customers and one person who works in the industry. Listen more than you talk, and ask about what they actually do and pay for. Ask before you take notes, and keep what they tell you private.', fields: [
+        stage(2, '29 December – 3 January', 'Investigate', 'The Customer Discovery Interview Guide has the questions to ask.'),
+        grid('talks', 'My conversations', ['Who (first name or role)', 'The problem in their words', 'How they solve it now, and what they pay', 'Their reaction to my idea'], ['Customer 1', 'Customer 2', 'Customer 3', 'Industry insider']),
+        area('customer', 'Who would actually pay for a solution, and who makes that decision?', '', 3),
+        area('matters', 'What matters most to them: cost, convenience, quality, speed, access or trust?', '', 3),
+        { t: 'check', id: 'done', label: 'Stage 2 done' },
+      ] },
+    { key: 'w2.test', week: 2, step: step(4, 'Design & test'), title: 'Design and test.',
+      fields: [
+        stage(3, '4–6 January', 'Design and test', 'Describe the simplest version you could test, show it to people, and listen honestly.'),
+        area('solution', 'What is the simplest version of my solution that I could test?'),
+        area('different', 'What already exists, and what would make mine different or better?', '', 3),
+        area('feedback', 'What feedback did people give me?'),
+        { t: 'heading', label: 'Finding my “who”', hint: 'Look for minds, not just hands. The Strategic Relationship Map from Week 1 helps.' },
+        pair(area('have', 'Expertise I already have', '', 3), area('missing', 'Expertise that is missing', '', 3)),
+        area('who', 'Who could help me deliver it, and what permissions or qualifications are needed?', '', 3),
+        { t: 'check', id: 'done', label: 'Stage 3 done' },
+      ] },
+    { key: 'w2.act', week: 2, step: step(5, 'Decide'), title: 'Review and decide.',
+      fields: [
+        stage(4, '7 January', 'Decide', 'Score each test from 0 (untested) to 3 (strong evidence). A low score just shows what to investigate next.'),
+        grid('score', 'Viability scorecard', ['My evidence', 'Score (0–3)'], ['A genuine problem', 'Reachable customers', 'Willingness to pay', 'A solution that works', 'Sustainable']),
+        area('assumptions', 'Which of my assumptions were confirmed, and which were challenged?', '', 3),
+        { t: 'choice', id: 'decision', label: 'My decision',
+          options: [['proceed', 'Proceed'], ['refine', 'Refine the idea'], ['explore', 'Explore a different opportunity']] },
+        area('why', 'Why?', '', 2),
+        area('action', 'My first practical step in January', 'This goes into your execution tracker.', 2),
+        area('share', 'What I’ll share on Friday 8 January (optional)', 'One discovery, in a sentence or two.', 2),
+        { t: 'check', id: 'commit', label: 'I will not leave this session with knowledge alone. I will take action.' },
+      ] },
+  ];
+}
+const WEEK_PAGES = { 1: week1Pages, 2: week2Pages };
+const WEEK_SUMMARY = { 1: 'Reflect, position, act · 4-day challenge', 2: 'Reflect · holiday challenge: discover, investigate, test, decide' };
 function weekPages(w) { return WEEK_PAGES[w] ? WEEK_PAGES[w]() : generalWeekPages(w); }
 const wbFirstKey = (w) => weekPages(w)[0].key;
 const wbWeekSummary = (w) => WEEK_SUMMARY[w] || 'Prepare, reflect, act';
@@ -395,7 +450,7 @@ function wbWeeksList(s) {
   return s.pages.filter((p) => !p.week || p.step.startsWith('Page 1')).map((p) => {
     if (!p.week) return wbItem(p);
     const keys = weekPages(p.week).map((x) => x.key), n = keys.filter(wbPageDone).length;
-    return `<a class="item wbitem" href="#workbook/${p.key}"><div class="wk">WEEK<b>${p.week}</b></div><div><h3>Session ${p.week}</h3><div class="meta">${esc(wbWeekDate(p.week))} · ${esc(wbWeekSummary(p.week))}</div></div><span class="tag ${n === 3 ? 'rec' : n ? 'soon' : 'wait'}">${n}/3 pages</span></a>`;
+    return `<a class="item wbitem" href="#workbook/${p.key}"><div class="wk">WEEK<b>${p.week}</b></div><div><h3>Session ${p.week}</h3><div class="meta">${esc(wbWeekDate(p.week))} · ${esc(wbWeekSummary(p.week))}</div></div><span class="tag ${n === keys.length ? 'rec' : n ? 'soon' : 'wait'}">${n}/${keys.length} pages</span></a>`;
   }).join('');
 }
 

@@ -7,17 +7,22 @@ weekend) → **Apply** (a 4-day challenge, Monday to Thursday) → **Share & bui
 
 ## Files
 
-- `weekNN/content.py`: that week's words (takeaways, framework, workbook questions, challenge). Edit here.
+- `weekNN/content.py`: that week's words (takeaways, frameworks, workbook questions, challenge) and the few layout
+  choices that differ by week (the cycle, the challenge page, extra boxes). Edit here; copy the latest week to start a new one.
 - `tools.py`: the Kingdom Builder's Toolkit templates, released in the week each is first used.
 - `build.py`, then `render.cjs`: make the PDFs and Word templates in `out/weekNN/`, plus `portal-description.txt`
   (the text for that session's description in the dashboard).
 
 ```bash
-python3 learning/build.py && node learning/render.cjs
+python3 learning/build.py && node learning/render.cjs        # every week
+python3 learning/build.py 02 && node learning/render.cjs     # just Week 2
 ```
 
+Rebuilding changes the Word files' internal timestamps even when nothing else changed; restore earlier weeks with
+`git checkout learning/out/week01/` if you only meant to rebuild one.
+
 The interactive version of each week's workbook and challenge lives in the portal's Blueprint
-(`public/landing/lms/workbook.js`, e.g. `week1Pages()`). Keep the questions in step with `content.py`.
+(`public/landing/lms/workbook.js`, e.g. `week1Pages()`, `week2Pages()`). Keep the questions in step with `content.py`.
 
 ## Putting a week live
 

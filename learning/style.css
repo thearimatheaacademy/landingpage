@@ -64,3 +64,5 @@ ul.tight { margin: 0 0 8px; padding-left: 18px; } ul.tight li { margin-bottom: 3
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .small { font-size: 8.4pt; color: #5b584c; }
 .landscape { }
+.fw > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.day .c .eyebrow { margin-bottom: 2px; }
