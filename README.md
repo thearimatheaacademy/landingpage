@@ -132,6 +132,18 @@ Or connect the GitHub repo in Cloudflare (Workers → Create → Import a reposi
 in full, a deposit then the balance link, a dashboard invoice, a recorded bank transfer and a refund. Then switch
 to live keys (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` for the live webhook, `STRIPE_PUBLISHABLE_KEY`).
 
+## Private session recordings
+Replays are uploaded in the dashboard (Sessions → a session → Recording → Upload video) and play only inside the
+student portal, for signed-in students, through links that expire after 4 hours (see `src/recordings.js`).
+
+One-time setup, **before** this code is deployed (the deploy fails if the bucket is missing):
+1. Cloudflare dashboard → **R2 Object Storage**. If asked, add a payment method to switch R2 on (10 GB of storage a
+   month is free and R2 never charges for people watching).
+2. **Create bucket**, name `arimathea-recordings`, location Automatic. Leave public access **off**.
+
+Each upload goes through the Worker in 25 MB pieces, so files of any size work (the Cloudflare dashboard's own upload
+stops at 300 MB). Replacing or removing a video and pressing Save deletes the old file from the bucket.
+
 ## Development
 ```
 cp .dev.vars.example .dev.vars    # fill in test keys
