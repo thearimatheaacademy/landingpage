@@ -5,6 +5,7 @@ import { book, getBooking, balanceCheckout, recordSession, recordInvoice, record
 import { nextPayment, schedule, instalmentDueDate, instalmentCount } from './plan.js';
 import { runInstalmentReminders, sendInstalmentEmail } from './instalments.js';
 import { bookInfo, orderBook, bookReturn, recordBookSession, refundBook, adminBook } from './books.js';
+import { recordingLink, streamVideo, adminRecordings } from './recordings.js';
 
 // The site used to live under /landing. Admin and LMS pages (and their assets) still do, and links
 // already emailed to registrants use /landing/api/..., so those keep working alongside /api/....
@@ -83,6 +84,9 @@ export default {
       if (api === '/retreat/return' && request.method === 'GET') return await retreatReturn(url, env, adminClient(env), ctx);
       if (api === '/lms/claim' && request.method === 'GET') return await claimAfterPayment(url, env, adminClient(env), ctx);
       if (api === '/lms/login' && request.method === 'POST') return await sendLoginLink(request, env, adminClient(env));
+      // Private recordings: a signed link for a signed-in student, then the video itself (see src/recordings.js).
+      if (api === '/lms/recording' && request.method === 'GET') return await recordingLink(request, env, url, `${LEGACY}/api/lms`);
+      if (api.startsWith('/lms/video/') && request.method === 'GET') return await streamVideo(request, env, url, api.slice('/lms/video/'.length));
       // Admins see the real error (e.g. a Stripe refund failure); the public never does.
       if (api.startsWith('/admin/')) return await adminApi(api, request, env, adminClient(env), ctx).catch((e) => json({ error: e.message }, 500));
       return json({ error: 'Not found' }, 404);
@@ -435,6 +439,7 @@ async function adminApi(api, request, env, db, ctx) {
   const { data: admin } = await db.from('admins').select('user_id').eq('user_id', userData.user.id).maybeSingle();
   if (!admin) return json({ error: 'Forbidden' }, 403);
 
+  if (api.startsWith('/admin/recordings/')) return adminRecordings(api, request, env, new URL(request.url));
   if (api.startsWith('/admin/book/') && request.method === 'POST') return adminBook(api, request, env, db);
   if (api.startsWith('/admin/retreat/') && request.method === 'POST') {
     return adminRetreat(api, request, env, db, userData.user.email, ctx);

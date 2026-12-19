@@ -502,6 +502,30 @@ function render() {
   window.scrollTo(0, 0);
   bind();
   signFiles();
+  privateVideos();
+}
+
+// Private recordings: ask the server for a signed link (it checks this student may see the session). The link
+// expires after a few hours; if it runs out mid-video, get a fresh one and carry on from the same point.
+function privateVideos() {
+  for (const v of $$('video[data-private]')) {
+    const id = v.dataset.private;
+    let retries = 0;
+    const load = async (resumeAt) => {
+      const token = (await sb.auth.getSession()).data.session?.access_token;
+      const res = await fetch('/landing/api/lms/recording?session=' + encodeURIComponent(id), { headers: { authorization: 'Bearer ' + token } }).catch(() => null);
+      const body = res ? await res.json().catch(() => ({})) : {};
+      if (!v.isConnected) return;
+      if (!res?.ok || !body.url) {
+        v.parentNode.outerHTML = `<div class="novideo"><div><b>Video unavailable</b><p>${esc(body.error || 'Check your connection, then refresh the page.')}</p></div></div>`;
+        return;
+      }
+      if (resumeAt) v.addEventListener('loadedmetadata', () => { v.currentTime = resumeAt; }, { once: true });
+      v.src = body.url;
+    };
+    v.addEventListener('error', () => { if (v.isConnected && retries++ < 2) load(v.currentTime); });
+    load(0);
+  }
 }
 
 // cls: button style; by default green while live and gold otherwise (for dark backgrounds).
@@ -678,7 +702,9 @@ function embed(url) {
 const directVideo = (url) => { try { return /\.(mp4|webm|m4v|mov)$/i.test(new URL(url).pathname); } catch { return false; } };
 // YouTube Shorts links are vertical; a direct video file is checked once it loads.
 const tallVideo = (url) => { try { return /\/shorts\//.test(new URL(url).pathname); } catch { return false; } };
-function player(url, title) {
+// sessionId: needed for private recordings ("private:<key>"), which play only here, through a link that expires.
+function player(url, title, sessionId) {
+  if (String(url).startsWith('private:') && sessionId) return `<div class="video"><video controls controlslist="nodownload" preload="metadata" playsinline oncontextmenu="return false" data-private="${esc(sessionId)}" title="${esc(title)}"></video></div>`;
   const src = embed(url), tall = tallVideo(url) ? ' tall' : '';
   if (src) return `<div class="video${tall}"><iframe src="${esc(src)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(title)}"></iframe></div>`;
   if (directVideo(url)) return `<div class="video"><video controls preload="metadata" playsinline onloadedmetadata="if (this.videoHeight > this.videoWidth) { this.parentNode.classList.add('tall'); this.closest('.welcome')?.classList.add('tall'); }" src="${esc(safeUrl(url))}" title="${esc(title)}"></video></div>`;
@@ -689,7 +715,7 @@ function sessionPage(id) {
   const s = sessions.find((x) => x.id === id);
   if (!s) return '<h1>Session not found</h1><a href="#sessions">Back to sessions</a>';
   const i = sessions.indexOf(s), prev = sessions[i - 1], next = sessions[i + 1];
-  const video = s.recording_url ? player(s.recording_url, s.title)
+  const video = s.recording_url ? player(s.recording_url, s.title, s.id)
     : `<div class="novideo"><div><b>${new Date(s.starts_at) > new Date() ? 'Live on ' + esc(shortDate(s.starts_at)) : 'Recording coming soon'}</b><p>${esc(longDate(s.starts_at))}</p>${new Date(s.starts_at).getTime() + LIVE_WINDOW > Date.now() ? joinButton(s) : ''}</div></div>`;
   const res = resList(s);
   return `

@@ -1042,7 +1042,10 @@ function editSession(x) {
     <div class="field"><label>Date &amp; time (your local time)</label><input id="xD" type="datetime-local" value="${local}"></div></div>
     <div class="field"><label>Title</label><input id="xT" value="${esc(x.title)}" placeholder="e.g. Faith and finance"></div>
     <div class="field"><label>Speaker</label><input id="xS" value="${esc(x.speaker)}" placeholder="e.g. Pastor Kingsley Okonkwo"></div>
-    <div class="field"><label>Recording link</label><input id="xR" value="${esc(x.recording_url)}" placeholder="YouTube, Vimeo or Zoom recording link"><div class="hint">YouTube (set to Unlisted) and Vimeo videos play inside the portal.</div></div>
+    <div class="field"><label for="xR">Recording</label><div id="xRPriv"></div><input id="xR" value="${esc(x.recording_url)}" placeholder="YouTube, Vimeo or Zoom recording link">
+      <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><input id="xVF" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.m4v,.mov,.webm" aria-label="Video file to upload"><button type="button" class="btn ghost" id="xVU">Upload video</button></div>
+      <progress id="xVP" max="100" value="0" class="hidden" style="width:100%;margin-top:8px"></progress>
+      <div class="hint">Best: upload the video file (.mp4). It is stored privately and plays only inside the portal, for signed-in students; a copied link stops working after a few hours. A YouTube or Vimeo link also works, but anyone with that link can watch.</div></div>
     <div class="field"><label>Description / notes</label><textarea id="xN" rows="4">${esc(x.description)}</textarea></div>
     <div class="field"><label>Files for students</label><div id="xFiles"></div>
       <div class="row2" style="margin-top:10px"><div class="field" style="margin:0"><label for="xFK">Type</label><select id="xFK">${Object.entries(FILE_KINDS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div>
@@ -1073,23 +1076,72 @@ function editSession(x) {
     $('#xFL').value = ''; $('#xFF').value = '';
     drawFiles(); toast('Uploaded. Press Save to show it to students.');
   };
+  // Private recording ("private:<key>" in recording_url): uploaded in 25 MB pieces through the Worker.
+  const isPriv = (v) => String(v || '').startsWith('private:');
+  let fresh = null; // a video uploaded in this dialog and not saved yet: deleted again if the dialog is cancelled
+  let saved = false;
+  const drawRec = () => {
+    const v = $('#xR').value.trim();
+    $('#xR').classList.toggle('hidden', isPriv(v));
+    $('#xRPriv').innerHTML = isPriv(v)
+      ? `<div style="display:flex;gap:10px;align-items:center;padding:8px 0"><span class="pill paid">Private video</span><span style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(v.split('/').pop().replace(/^\d+-/, ''))}</span><button type="button" class="btn ghost" id="xRRm">Remove</button></div>`
+      : '';
+    if ($('#xRRm')) $('#xRRm').onclick = () => { $('#xR').value = ''; drawRec(); };
+  };
+  drawRec();
+  $('#xVU').onclick = async () => {
+    const f = $('#xVF').files[0];
+    if (!f) return toast('Choose a video file first');
+    if (!/\.(mp4|m4v|mov|webm)$/i.test(f.name)) return toast('Upload an .mp4, .m4v, .mov or .webm video');
+    const btn = $('#xVU'), bar = $('#xVP');
+    btn.disabled = true; bar.classList.remove('hidden'); bar.value = 0;
+    let up = null;
+    try {
+      up = await api('recordings/start', { week: Number($('#xW').value), filename: f.name, type: f.type });
+      const SIZE = 25 * 1024 * 1024, parts = [];
+      for (let i = 0, n = 1; i < f.size; i += SIZE, n++) {
+        btn.textContent = `Uploading… ${Math.round((i / f.size) * 100)}%`;
+        const { data } = await sb.auth.getSession();
+        const res = await fetch(`/landing/api/admin/recordings/part?key=${encodeURIComponent(up.key)}&upload=${encodeURIComponent(up.uploadId)}&n=${n}`, { method: 'PUT', headers: { authorization: 'Bearer ' + data.session.access_token }, body: f.slice(i, i + SIZE) });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(out.error || 'Upload failed. Check your connection and try again.');
+        parts.push(out);
+        bar.value = Math.round(((i + SIZE) / f.size) * 100);
+      }
+      const done = await api('recordings/complete', { key: up.key, uploadId: up.uploadId, parts });
+      if (fresh) api('recordings/delete', { key: fresh }).catch(() => {});
+      fresh = done.recording_url.slice('private:'.length);
+      $('#xR').value = done.recording_url; $('#xVF').value = '';
+      drawRec(); toast('Video uploaded. Press Save to show it to students.');
+    } catch (err) {
+      if (up) api('recordings/abort', { key: up.key, uploadId: up.uploadId }).catch(() => {});
+      toast(err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = 'Upload video'; bar.classList.add('hidden');
+    }
+  };
+  dlg.addEventListener('close', () => { if (!saved && fresh) api('recordings/delete', { key: fresh }).catch(() => {}); }, { once: true });
   $('#xGo').onclick = async () => {
     if (!$('#xT').value.trim()) return toast('Add a title');
     const links = $('#xL').value.split('\n').map((l) => l.split('|').map((v) => v.trim())).filter(([, u]) => u && /^https?:\/\//.test(u)).map(([label, url]) => ({ label, url }));
     const resources = [...files, ...links];
     const rec = $('#xR').value.trim();
-    if (rec && !/^https?:\/\//.test(rec)) return toast('The recording link must start with https://');
+    if (rec && !/^https?:\/\//.test(rec) && !isPriv(rec)) return toast('The recording link must start with https://');
     const row = { week: Number($('#xW').value), title: $('#xT').value.trim(), speaker: $('#xS').value.trim() || null, starts_at: new Date($('#xD').value).toISOString(), recording_url: rec || null, description: $('#xN').value.trim() || null, resources, published: $('#xP').checked };
     const { error } = x.id ? await sb.from('sessions').update(row).eq('id', x.id) : await sb.from('sessions').insert(row);
     if (error) return toast(error.message);
     const removed = before.filter((p) => !files.some((f) => f.file === p));
     if (removed.length) await sb.storage.from('portal-files').remove(removed);
+    // The old private video, if it was replaced or removed.
+    if (isPriv(x.recording_url) && x.recording_url !== rec) await api('recordings/delete', { key: x.recording_url.slice('private:'.length) }).catch(() => {});
+    saved = true;
     dlg.close(); toast('Saved. Students see it straight away.'); loaders.sessions();
   };
   if ($('#xDel')) $('#xDel').onclick = async () => {
     if (!confirm('Delete this session and its files?')) return;
     await sb.from('sessions').delete().eq('id', x.id);
     if (before.length) await sb.storage.from('portal-files').remove(before);
+    if (isPriv(x.recording_url)) await api('recordings/delete', { key: x.recording_url.slice('private:'.length) }).catch(() => {});
     dlg.close(); loaders.sessions();
   };
   dlg.showModal();
