@@ -62,7 +62,7 @@ test('expired, tampered or borrowed links are refused', async () => {
   const e = env();
   const path = await signedVideoPath(e, KEY, '/landing/api/lms');
   assert.equal((await open(e, path, {}, Date.now() + 5 * 3600e3)).status, 403, 'expired after 4 hours');
-  assert.equal((await open(e, path.replace(/sig=./, 'sig=0'))).status, 403, 'changed signature');
+  assert.equal((await open(e, path.replace(/sig=(.)/, (_, c) => 'sig=' + (c === '0' ? '1' : '0')))).status, 403, 'changed signature');
   const other = 'week-3/1797700000000-Session-03.mp4';
   assert.equal((await open(e, path.replace(KEY, other))).status, 403, 'signature for a different video');
   assert.equal((await open(e, `/landing/api/lms/video/${KEY}`)).status, 403, 'no signature');
