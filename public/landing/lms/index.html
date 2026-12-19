@@ -703,8 +703,12 @@ const directVideo = (url) => { try { return /\.(mp4|webm|m4v|mov)$/i.test(new UR
 // YouTube Shorts links are vertical; a direct video file is checked once it loads.
 const tallVideo = (url) => { try { return /\/shorts\//.test(new URL(url).pathname); } catch { return false; } };
 // sessionId: needed for private recordings ("private:<key>"), which play only here, through a link that expires.
-function player(url, title, sessionId) {
-  if (String(url).startsWith('private:') && sessionId) return `<div class="video"><video controls controlslist="nodownload" preload="metadata" playsinline oncontextmenu="return false" data-private="${esc(sessionId)}" title="${esc(title)}"></video></div>`;
+// week: picks the cover picture shown before it starts (the replay thumbnail, from scripts/replay/render-graphics.cjs).
+function player(url, title, sessionId, week) {
+  if (String(url).startsWith('private:') && sessionId) {
+    const poster = Number(week) >= 1 ? ` poster="/landing/img/replays/week${String(Number(week)).padStart(2, '0')}.jpg"` : '';
+    return `<div class="video"><video controls controlslist="nodownload" preload="metadata" playsinline oncontextmenu="return false" data-private="${esc(sessionId)}"${poster} title="${esc(title)}"></video></div>`;
+  }
   const src = embed(url), tall = tallVideo(url) ? ' tall' : '';
   if (src) return `<div class="video${tall}"><iframe src="${esc(src)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(title)}"></iframe></div>`;
   if (directVideo(url)) return `<div class="video"><video controls preload="metadata" playsinline onloadedmetadata="if (this.videoHeight > this.videoWidth) { this.parentNode.classList.add('tall'); this.closest('.welcome')?.classList.add('tall'); }" src="${esc(safeUrl(url))}" title="${esc(title)}"></video></div>`;
@@ -715,7 +719,7 @@ function sessionPage(id) {
   const s = sessions.find((x) => x.id === id);
   if (!s) return '<h1>Session not found</h1><a href="#sessions">Back to sessions</a>';
   const i = sessions.indexOf(s), prev = sessions[i - 1], next = sessions[i + 1];
-  const video = s.recording_url ? player(s.recording_url, s.title, s.id)
+  const video = s.recording_url ? player(s.recording_url, s.title, s.id, s.week)
     : `<div class="novideo"><div><b>${new Date(s.starts_at) > new Date() ? 'Live on ' + esc(shortDate(s.starts_at)) : 'Recording coming soon'}</b><p>${esc(longDate(s.starts_at))}</p>${new Date(s.starts_at).getTime() + LIVE_WINDOW > Date.now() ? joinButton(s) : ''}</div></div>`;
   const res = resList(s);
   return `
