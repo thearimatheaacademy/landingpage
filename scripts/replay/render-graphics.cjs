@@ -9,11 +9,13 @@ const out = path.join(dir, 'graphics');
 const { sessions, time } = JSON.parse(fs.readFileSync(path.join(dir, 'sessions.json'), 'utf8'));
 const page_url = 'file://' + path.join(dir, 'graphics.html');
 const photos = path.join(dir, '..', '..', 'public', 'assets', 'img', 'speakers');
+const posters = path.join(dir, '..', '..', 'public', 'landing', 'img', 'replays');
 const long = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const short = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 
 (async () => {
   fs.mkdirSync(out, { recursive: true });
+  fs.mkdirSync(posters, { recursive: true });
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   const shot = async (params, file, opts = {}) => {
@@ -35,6 +37,8 @@ const short = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { we
     const own = s.photo && path.join(dir, 'photos', `${s.photo}.jpg`);
     const photo = s.photo && (fs.existsSync(own) ? own : path.join(photos, `${s.photo}.png`));
     await shot({ ...base, view: 'thumb', photo: photo && fs.existsSync(photo) ? 'file://' + photo : '' }, `week${n}-thumbnail.jpg`, { size: { width: 1280, height: 720 } });
+    // The student portal shows the same picture on the video player before a private recording starts.
+    fs.copyFileSync(path.join(out, `week${n}-thumbnail.jpg`), path.join(posters, `week${n}.jpg`));
     console.log('week', n, s.speaker || '(speaker TBC)');
   }
   await browser.close();
